@@ -61,6 +61,11 @@ case "$phase" in
     ;;
 esac
 
+if [[ "$phase" == router ]]; then
+  printf 'Model Router is disabled: it is not one of the supported models (gpt-4o and gpt-4.1-mini).\n' >&2
+  exit 9
+fi
+
 use_environment "$environment_arg"
 
 # Set recorded_version, recorded_model, recorded_config, recorded_instruction_name, and recorded_toolset from what the

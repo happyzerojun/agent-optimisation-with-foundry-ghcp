@@ -4,6 +4,8 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Build v2: the same agent and instructions, but Model Router picks the model.
+This step is disabled because Model Router is not one of the supported models
+(gpt-4o and gpt-4.1-mini).
 
 Usage: ./scripts/08-model-router.sh [--mode balanced|quality] [--activate] [--environment contoso-travel-NNNNNN]
 
@@ -40,6 +42,9 @@ case "$mode" in
   quality) label="v2-quality"; deployment="model-router-quality" ;;
   *) fail 2 "Unknown mode $mode. Use balanced or quality." ;;
 esac
+
+printf 'Model Router is disabled: it is not one of the supported models (gpt-4o and gpt-4.1-mini).\n' >&2
+exit 9
 
 use_environment "$environment_arg"
 v1_version="$(version_for v1)"

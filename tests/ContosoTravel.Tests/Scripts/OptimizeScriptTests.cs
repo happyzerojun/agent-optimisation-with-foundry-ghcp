@@ -27,9 +27,9 @@ public sealed class OptimizeScriptTests
             var original = new Dictionary<string, string>
             {
                 ["baseline/instructions.md"] = "Day-one instructions.\n",
-                ["baseline/metadata.yaml"] = "model: gpt-5.4\ninstruction_file: instructions.md\n",
+                ["baseline/metadata.yaml"] = "model: gpt-4o\ninstruction_file: instructions.md\n",
                 ["cand_x/instructions.md"] = "Round-one candidate.\n",
-                ["cand_x/metadata.yaml"] = "model: model-router\ninstruction_file: instructions.md\n",
+                ["cand_x/metadata.yaml"] = "model: gpt-4.1-mini\ninstruction_file: instructions.md\n",
             };
             foreach (var (path, text) in original)
             {
@@ -147,11 +147,11 @@ public sealed class OptimizeScriptTests
               esac ;;
             "ai agent")
               # Like the real azd: submit and apply write the job's starting point into .agent_configs/baseline.
-              printf 'model: model-router\ninstruction_file: instructions.md\n' > .agent_configs/baseline/metadata.yaml
+              printf 'model: gpt-4.1-mini\ninstruction_file: instructions.md\n' > .agent_configs/baseline/metadata.yaml
               printf 'Round-one candidate.\n' > .agent_configs/baseline/instructions.md
               if [[ "${4:-}" == apply ]]; then
                 mkdir -p .agent_configs/cand_new
-                printf 'model: model-router\ninstruction_file: instructions.md\n' > .agent_configs/cand_new/metadata.yaml
+                printf 'model: gpt-4.1-mini\ninstruction_file: instructions.md\n' > .agent_configs/cand_new/metadata.yaml
                 printf 'The candidate.\n' > .agent_configs/cand_new/instructions.md
               else
                 echo 'Optimization job submitted: opt_test123'
@@ -162,7 +162,7 @@ public sealed class OptimizeScriptTests
         dotnet() {
           case "$*" in
             *config-info.cs*"--query key") echo V3 ;;
-            *config-info.cs*"--query version,model,config") printf '5\nmodel-router\ncand_x\n' ;;
+            *config-info.cs*"--query version,model,config") printf '5\ngpt-4.1-mini\ncand_x\n' ;;
             *config-info.cs*"--query version") echo 5 ;;
             *optimize-request.cs*) echo '{}' ;;
             *) echo "Unexpected: dotnet $*" >&2; return 9 ;;
@@ -195,11 +195,11 @@ public sealed class OptimizeScriptTests
             }
             elseif ($line -like 'ai agent optimize*') {
                 # Like the real azd: submit and apply write the job's starting point into .agent_configs/baseline.
-                Set-Content -LiteralPath .agent_configs/baseline/metadata.yaml -Value "model: model-router`ninstruction_file: instructions.md"
+                Set-Content -LiteralPath .agent_configs/baseline/metadata.yaml -Value "model: gpt-4.1-mini`ninstruction_file: instructions.md"
                 Set-Content -LiteralPath .agent_configs/baseline/instructions.md -Value 'Round-one candidate.'
                 if ($line -like 'ai agent optimize apply *') {
                     New-Item -ItemType Directory -Force -Path .agent_configs/cand_new | Out-Null
-                    Set-Content -LiteralPath .agent_configs/cand_new/metadata.yaml -Value "model: model-router`ninstruction_file: instructions.md"
+                    Set-Content -LiteralPath .agent_configs/cand_new/metadata.yaml -Value "model: gpt-4.1-mini`ninstruction_file: instructions.md"
                     Set-Content -LiteralPath .agent_configs/cand_new/instructions.md -Value 'The candidate.'
                 }
                 else {
@@ -211,7 +211,7 @@ public sealed class OptimizeScriptTests
             $global:LASTEXITCODE = 0
             $line = $args -join ' '
             if ($line -like '*config-info.cs* --query key') { 'V3' }
-            elseif ($line -like '*config-info.cs* --query version,model,config') { '5'; 'model-router'; 'cand_x' }
+            elseif ($line -like '*config-info.cs* --query version,model,config') { '5'; 'gpt-4.1-mini'; 'cand_x' }
             elseif ($line -like '*config-info.cs* --query version') { '5' }
             elseif ($line -like '*optimize-request.cs*') { '{}' }
             else {

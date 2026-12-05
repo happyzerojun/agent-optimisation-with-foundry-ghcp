@@ -17,9 +17,9 @@ The session follows four acts:
 
 | Act | Question | What we do | Product moments |
 |---|---|---|---|
-| 1. Make it work | Can we ship it? | Build and deploy the concierge on one frontier model (`gpt-5.4`) with day-one instructions and the original tools (toolset 1). This is **v1**. | GitHub Copilot, Foundry skills, Hosted Agents |
-| 2. Understand where it struggles | Where does it go wrong, and why? | Ask v1 the exploring questions several times, read the traces, and let Insights group the patterns. | Traces, Agent Insights |
-| 3. Make it better | Is a change actually better? | Score v1 with the locked scorecard on testing questions it has never seen, and see Rubric Evaluator draft a scorecard from the traces. Change one thing at a time: Model Router (**v2**), optionally a fine-tuned smaller model (**v2-alt**). Keep what clearly helps. | Evaluations, Model Router, fine-tuning |
+| 1. Make it work | Can we ship it? | Build and deploy the concierge on `gpt-4o` with day-one instructions and the original tools (toolset 1). This is **v1**. `gpt-4.1-mini` is the supported evaluator model. | GitHub Copilot, Foundry skills, Hosted Agents |
+| 2. Understand where it struggles | Where does it go wrong, and why? | Ask v1 the exploring questions several times and inspect the traces. Agent Insights runs are disabled because its judge model is unavailable in this subscription. | Traces |
+| 3. Make it better | Is a change actually better? | Score v1 with the locked scorecard on testing questions it has never seen, and use Rubric Evaluator. Model Router and fine-tuning are disabled because they require unsupported models or custom deployments. | Evaluations |
 | 4. Make it scale | Can we keep improving without doing it all by hand? | Let Agent Optimizer propose instruction changes from the best version so far. A person reviews them and retests the one they trust (**v3**). Fix the tools the traces pointed at (**v3-tools**), then run the optimizer again (**v4**). Every step is retested on the testing questions, and a person decides what goes live. | Agent Optimizer |
 
 "Scale" means scaling the improvement process, not traffic.
@@ -29,10 +29,10 @@ Underneath all four acts is one loop: **observe → understand → measure → c
 ## Rules that keep the comparison fair
 
 1. **Separate the questions.** Exploring questions are for learning, training questions are for teaching, and testing questions are for grading. They never share a question, and the testing set uses scenarios (cities, receipts) that appear nowhere else. [`src/scripts/validate-questions.cs`](../src/scripts/validate-questions.cs) enforces this.
-2. **Grade with a reviewed, locked scorecard.** [`data/scorecard.json`](../data/scorecard.json) was reviewed against v1's traces and the Insights findings and stays the same in every environment, so scores from different runs mean the same thing. Rubric Evaluator also drafts a scorecard from v1's own traces, the agent, the exploring questions, and the Insights findings in every run; a person compares the draft with the locked one.
-3. **Use the same test for every version.** Same 24 testing questions, same scorecard version (the one [`src/agent/eval.yaml`](../src/agent/eval.yaml) pins), same judge (`gpt-5.4-mini`), same pass threshold (0.7). If any of these change, rescore every version.
+2. **Grade with a reviewed, locked scorecard.** [`data/scorecard.json`](../data/scorecard.json) is the same in every environment, so scores from different runs mean the same thing. Rubric Evaluator drafts from v1's traces, the agent, and the exploring questions; Insights findings are not available in this subscription.
+3. **Use the same test for every version.** Same 24 testing questions, same scorecard version (the one [`src/agent/eval.yaml`](../src/agent/eval.yaml) pins), same supported judge (`gpt-4.1-mini`), same pass threshold (0.7). If any of these change, rescore every version.
 4. **Ask more than once, and don't move on noise.** Questions run three times in steps 04 and 07, so one noisy answer does not decide anything. A version becomes the best so far only when the 95% interval of its paired difference from the current best is above zero and no policy dimension went down.
-5. **Change one thing per version.** v2 changes only the model. v2-alt changes only the model, to a smaller one trained on reviewed v1 answers. v3 and v4 change only the instructions. v3-tools changes only the tools, from toolset 1 to toolset 2.
+5. **Change one thing per version.** v3 and v4 change only the instructions. v3-tools changes only the tools, from toolset 1 to toolset 2. Model Router and fine-tuning comparisons are blocked for this subscription.
 6. **Report quality, speed, and cost separately.** A faster or cheaper version is only better if it keeps the policy decisions right. `07-score compare` shows the cost per answer next to the climb.
 7. **A person decides.** Nothing goes live without a human choosing it with step 11 `go-live` (`./scripts/11-promote.sh go-live --label <label>` or `./scripts/11-promote.ps1 go-live -Label <label>`).
 

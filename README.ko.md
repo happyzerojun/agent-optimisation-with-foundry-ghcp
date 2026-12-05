@@ -11,9 +11,11 @@
 
 > **스토리:** Contoso는 가상의 회사입니다. 이 회사의 출장 프로그램에는 모델과 요구 사항이 바뀌어도 품질, 정책, 지연 시간, 비용 목표를 계속 충족하는 AI 컨시어지가 필요합니다. 사내 출장 지원 부서인 Contoso Travel이 Microsoft Foundry에서 이 컨시어지를 만들고 있습니다. 이 워크숍에서는 AI 엔지니어의 최적화 여정을 네 막으로 따라갑니다.
 > - GitHub Copilot, Foundry 스킬, Hosted Agent로 **작동하게 만들기**
-> - Foundry의 트레이스와 Insights로 **어디서 어려움을 겪는지 이해하기**
-> - 고정 스코어카드, Rubric Evaluator, Model Router, 파인튜닝으로 **더 낫게 만들기**
+> - Foundry의 트레이스로 **어디서 어려움을 겪는지 이해하기** (Insights 실행은 차단됨)
+> - 고정 스코어카드, Rubric Evaluator, Agent Optimizer로 **더 낫게 만들기** (Model Router와 파인튜닝 비교는 차단됨)
 > - Agent Optimizer와 수정한 도구로 **확장할 수 있게 만들기**: 한 걸음씩 측정하며 오르고, 무엇을 라이브로 전환할지는 사람이 결정합니다
+
+> **현재 Azure 구독의 모델 제한:** 설정과 실행은 `gpt-4o`, `gpt-4.1-mini`만 사용합니다. 이외의 모델이 필요한 Insights 실행, Model Router, 파인튜닝은 이유를 출력하고 Azure에 접근하기 전에 차단됩니다.
 
 ## 📋 사전 요구 사항
 
@@ -25,7 +27,6 @@
 - [Azure Developer CLI (azd)](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd)
   - `azure.ai.agents` 확장
   - `azure.ai.projects` 확장
-  - `azure.ai.finetune` 확장
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/): [개인 사용자는 무료](https://docs.docker.com/subscription-billing/desktop-license/)
 - **Windows**: [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
 
@@ -86,7 +87,7 @@
 - [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry): Hosted Agent 런타임, 프로젝트, 모델, 평가, 최적화
 - [Agent Optimizer](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview): 후보 자동 생성과 순위 매기기
 - [Rubric Evaluator](https://learn.microsoft.com/azure/foundry/concepts/evaluation-evaluators/rubric-evaluators): 버전으로 관리하는 품질 및 정책 평가 기준
-- [Model Router](https://learn.microsoft.com/azure/foundry/openai/concepts/model-router): 배포 하나로 이루어지는 동적 모델 선택
+- [Model Router](https://learn.microsoft.com/azure/foundry/openai/concepts/model-router): 배포 하나로 이루어지는 동적 모델 선택 (현재 구독에서는 비교 단계 차단)
 - [GitHub Copilot](https://docs.github.com/en/copilot): 반복 가능한 최적화 워크플로를 위한 코딩 에이전트 오케스트레이션
 - [Foundry의 Insights](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights): 트레이스 기반 발견 사항과 최적화 근거
 - [Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/): [Foundry Hosted Agent](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents)로 실행되는 .NET 11 컨시어지

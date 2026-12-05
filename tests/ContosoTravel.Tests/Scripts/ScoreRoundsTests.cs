@@ -37,7 +37,7 @@ public sealed class ScoreRoundsTests
 
         var settings = ScoreRounds.ReadSettings(PyYaml.Load(File.ReadAllText(configPath)), Path.GetDirectoryName(configPath)!);
 
-        Assert.Equal(("contoso-travel", "gpt-5.4-mini", "contoso-travel-scorecard", "1", 24), (settings.AgentName, settings.Judge, settings.EvaluatorName, settings.EvaluatorVersion, settings.MaxSamples));
+        Assert.Equal(("contoso-travel", "gpt-4.1-mini", "contoso-travel-scorecard", "1", 24), (settings.AgentName, settings.Judge, settings.EvaluatorName, settings.EvaluatorVersion, settings.MaxSamples));
         Assert.Equal(QuestionSets.PathFor(RepositoryPaths.FindRoot(), "testing"), settings.DatasetPath);
     }
 
@@ -56,7 +56,7 @@ public sealed class ScoreRoundsTests
     [Fact]
     public void Requests_pin_the_agent_version_and_score_with_the_locked_scorecard()
     {
-        var settings = new EvalSettings("contoso-travel", "gpt-5.4-mini", "contoso-travel-scorecard", "2", "testing.jsonl", null);
+        var settings = new EvalSettings("contoso-travel", "gpt-4.1-mini", "contoso-travel-scorecard", "2", "testing.jsonl", null);
         JsonObject[] rows = [new() { ["name"] = "T-01", ["query"] = "q", ["level"] = "easy" }];
 
         var evaluation = ScoreRounds.EvaluationBody("ct-v3-x-r1", settings, rows);
@@ -64,7 +64,7 @@ public sealed class ScoreRoundsTests
 
         Assert.Equal(new[] { "name", "query", "level" }, evaluation["data_source_config"]!["item_schema"]!["properties"]!.AsObject().Select(pair => pair.Key));
         Assert.Equal(
-            """{"type":"azure_ai_evaluator","name":"contoso-travel-scorecard","evaluator_name":"contoso-travel-scorecard","evaluator_version":"2","initialization_parameters":{"model":"gpt-5.4-mini"},"data_mapping":{"query":"{{item.query}}","response":"{{sample.output_items}}"}}""",
+            """{"type":"azure_ai_evaluator","name":"contoso-travel-scorecard","evaluator_name":"contoso-travel-scorecard","evaluator_version":"2","initialization_parameters":{"model":"gpt-4.1-mini"},"data_mapping":{"query":"{{item.query}}","response":"{{sample.output_items}}"}}""",
             evaluation["testing_criteria"]![0]!.ToJsonString());
         Assert.Equal("""{"type":"azure_ai_agent","name":"contoso-travel","version":"3"}""", run["data_source"]!["target"]!.ToJsonString());
         Assert.Equal("""[{"item":{"name":"T-01","query":"q","level":"easy"}}]""", run["data_source"]!["source"]!["content"]!.ToJsonString());
@@ -88,12 +88,12 @@ public sealed class ScoreRoundsTests
     public void Judge_parameter_follows_the_evaluator_definition(string evaluator, string expected)
     {
         var parameter = ScoreRounds.JudgeParameter(JsonNode.Parse(evaluator)!.AsObject());
-        var settings = new EvalSettings("contoso-travel", "gpt-5.4-mini", "contoso-travel-scorecard", "1", "testing.jsonl", null);
+        var settings = new EvalSettings("contoso-travel", "gpt-4.1-mini", "contoso-travel-scorecard", "1", "testing.jsonl", null);
         JsonObject[] rows = [new() { ["query"] = "q" }];
 
         Assert.Equal(expected, parameter);
         Assert.Equal(
-            $$"""{"{{expected}}":"gpt-5.4-mini"}""",
+            $$"""{"{{expected}}":"gpt-4.1-mini"}""",
             ScoreRounds.EvaluationBody("n", settings, rows, parameter)["testing_criteria"]![0]!["initialization_parameters"]!.ToJsonString());
     }
 }

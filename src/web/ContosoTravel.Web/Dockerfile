@@ -1,7 +1,8 @@
 # Contoso Travel Concierge Portal. The build context is the repository root (azure.yaml docker.context: ../../..), so
 # global.json and Directory.*.props apply as they do locally. Dockerfile.dockerignore next to this file limits the
 # context to what the image needs.
-FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+# Build natively on the host (e.g. Apple Silicon) and cross-publish to linux-x64; no amd64 emulation needed.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /repo
 COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY src/shared/ContosoTravel.Shared/ContosoTravel.Shared.csproj src/shared/ContosoTravel.Shared/

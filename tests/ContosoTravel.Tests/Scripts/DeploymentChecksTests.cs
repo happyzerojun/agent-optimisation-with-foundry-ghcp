@@ -26,15 +26,13 @@ public class DeploymentChecksTests
     {
         JsonObject[] deployments =
         [
-            Deployment("gpt-5.4", "Failed"),
-            Deployment("gpt-5.4-mini", "Succeeded"),
-            Deployment("model-router", "Creating"),
-            Deployment("insights-judge", "Succeeded"),
-            Deployment("contoso-student", "Succeeded"),
+            Deployment("gpt-4o", "Failed"),
+            Deployment("gpt-4.1-mini", "Creating"),
+            Deployment("unrelated-deployment", "Succeeded"),
         ];
 
         Assert.Equal(
-            ["gpt-5.4 is Failed", "gpt-4.1-mini is missing", "model-router is Creating"],
+            ["gpt-4o is Failed", "gpt-4.1-mini is Creating"],
             DeploymentChecks.ModelDeploymentProblems(deployments));
     }
 
@@ -43,7 +41,7 @@ public class DeploymentChecksTests
     {
         var portal = JsonNode.Parse("""
             {"status": "ok", "agent": "contoso-travel", "state": "enabled", "active_version": "3", "latest_version": "3",
-             "version_status": "active", "model": "gpt-5.4", "configuration": "baseline", "instruction_sha": "cdf515fca30d"}
+             "version_status": "active", "model": "gpt-4o", "configuration": "baseline", "instruction_sha": "cdf515fca30d"}
             """)!.AsObject();
         var spike = JsonNode.Parse("""{"status": "ok", "runtime": ".NET 11.0.0", "identity": {"credential": "DefaultAzureCredential"}}""");
         var failedVersion = portal.DeepClone().AsObject();

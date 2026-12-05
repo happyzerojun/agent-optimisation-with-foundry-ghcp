@@ -24,16 +24,13 @@ Each version selects one folder with `OPTIMIZATION_CANDIDATE_ID`, which `azure.y
 
 | Folder | Label and use |
 |---|---|
-| [`.agent_configs/baseline/`](.agent_configs/baseline/) | v1 with `gpt-5.4`: the day-one instructions, a short first draft that the session climbs from. The other folders point at them. |
+| [`.agent_configs/baseline/`](.agent_configs/baseline/) | v1 with `gpt-4o`: the day-one instructions, a short first draft that the session climbs from. |
 | [`.agent_configs/reference/`](.agent_configs/reference/) | Not a session version: instructions we wrote by hand from v1's traces, kept as a yardstick for reviewing optimizer candidates and for measuring how much room the climb has. They work with either toolset. |
-| [`.agent_configs/model-router/`](.agent_configs/model-router/) | v2: same instructions, Model Router (Balanced) picks the model. |
-| [`.agent_configs/model-router-quality/`](.agent_configs/model-router-quality/) | v2-quality: same instructions on the Quality-mode router. |
-| [`.agent_configs/student/`](.agent_configs/student/) | v2-alt: same instructions on the fine-tuned `contoso-student`. |
-| `.agent_configs/<candidate-id>/` | v3 or v4: an optimizer candidate that step 10 `apply` downloaded and you reviewed. Step 11 `router` adds `<candidate-id>-router` (v3-router), and step 09 adds a student folder for v3-student. Git ignores these folders (`cand_opt_*`). |
+| `.agent_configs/<candidate-id>/` | v3 or v4: an optimizer candidate that step 10 `apply` downloaded and you reviewed. Git ignores these folders (`cand_opt_*`). Runtime startup rejects any model except `gpt-4o` and `gpt-4.1-mini`. |
 
 `azd ai agent optimize` rewrites `baseline/` with the job's starting point on both `submit` and `apply`. Step 10 puts back every folder azd changed, so `baseline/` stays as it is in git; see [Agent Optimizer rewrites the baseline config](../../docs/troubleshooting.md#agent-optimizer-rewrites-the-baseline-config).
 
-The loader takes the first configuration it finds: the inline JSON in `OPTIMIZATION_CONFIG`, the optimizer's resolver API when both `OPTIMIZATION_CANDIDATE_ID` and `OPTIMIZATION_RESOLVE_ENDPOINT` are set (the optimizer sets these for its temporary versions), then `OPTIMIZATION_LOCAL_DIR/<candidate>`, falling back to `baseline`. The agent logs the result at startup, for example `Starting agent version=1 model=gpt-5.4 config_source=local:/app/.agent_configs/baseline instruction_sha=cf790fc55e6c toolset=1`.
+The loader takes the first configuration it finds: the inline JSON in `OPTIMIZATION_CONFIG`, the optimizer's resolver API when both `OPTIMIZATION_CANDIDATE_ID` and `OPTIMIZATION_RESOLVE_ENDPOINT` are set (the optimizer sets these for its temporary versions), then `OPTIMIZATION_LOCAL_DIR/<candidate>`, falling back to `baseline`. Startup accepts only `gpt-4o` and `gpt-4.1-mini`, and logs the selected model and source.
 
 ## Toolsets
 
@@ -57,7 +54,7 @@ The toolsets are built in [`ContosoTools.cs`](ContosoTravel.Agent.Tools/ContosoT
 | Variable | Purpose |
 |---|---|
 | `FOUNDRY_PROJECT_ENDPOINT` | Foundry project endpoint for model calls; `AZURE_AI_PROJECT_ENDPOINT` also works. |
-| `OPTIMIZATION_CANDIDATE_ID` | The configuration folder of this version: `baseline` (v1), `model-router` (v2), `student` (v2-alt), a reviewed candidate ID (v3), and so on. |
+| `OPTIMIZATION_CANDIDATE_ID` | The configuration folder of this version: `baseline` (v1) or a reviewed candidate ID (v3). |
 | `OPTIMIZATION_LOCAL_DIR` | The folder of the configuration folders; `.agent_configs`. |
 | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | The model when the configuration names none. |
 | `CONTOSO_TOOLSET` | The version's toolset: `1` (the original tools, the default) or `2` (the fixed tools). See [Toolsets](#toolsets). |
@@ -70,14 +67,14 @@ When azd deploys the agent, `azure.yaml` passes the configuration, model, `CONTO
 
 ## Deploy
 
-Setup's `azd up` deploys v1. Steps 08, 09, and 11 deploy more versions with `azd deploy contoso-travel`: for that one deploy they set `AZURE_AI_MODEL_DEPLOYMENT_NAME`, `CONTOSO_CONFIGURATION`, `CONTOSO_INSTRUCTION_SHA`, and `CONTOSO_TOOLSET` in the azd environment, then restore the previous values (`deploy_new_version` in `scripts/_common.sh`). After each agent deploy, the `postdeploy` hook records the first version as v1, with its toolset, and gives the Hosted Agent identity **Monitoring Reader** on Application Insights. A plain `azd deploy` uses whatever configuration the azd environment holds and deploys the portal too, so build versions with the steps.
+Setup's `azd up` deploys v1. Step 11 deploys reviewed instruction/tool versions with `azd deploy contoso-travel`; Model Router and fine-tuning steps 08 and 09 are disabled. After each agent deploy, the `postdeploy` hook records the first version as v1, with its toolset, and gives the Hosted Agent identity **Monitoring Reader** on Application Insights. A plain `azd deploy` uses whatever configuration the azd environment holds and deploys the portal too, so build versions with the steps.
 
 ## eval.yaml: the shared scoring setup
 
 [`eval.yaml`](eval.yaml) holds the settings that scoring and the optimizer share. Nothing copies it per version; two apps read it directly:
 
-- **Step 07 `run`** ([`src/scripts/score-version.cs`](../scripts/score-version.cs)) reads the agent name, the judge (`options.eval_model`, `gpt-5.4-mini`), the first scorecard in `evaluators` (the locked scorecard step 06 registers from [`data/scorecard.json`](../../data/scorecard.json)), the testing questions (`dataset.local_uri`), and the sample limit (`options.max_samples`, 24). Each round is a Foundry evaluation that sends every testing question to the label's agent version, by number, and grades the answers with that scorecard. The version number comes from the azd environment, not from this file.
-- **Step 10 `submit`** ([`src/scripts/optimize-request.cs`](../scripts/optimize-request.cs)) reads the agent name, `evaluators`, the judge, the optimizer's model (`options.optimization_model`, `gpt-5.4`), and the number of candidates (`options.max_candidates`, 4). It writes the request to `.eval-practice/request.yaml` and the 24 practice questions to `.eval-practice/practice.jsonl`; git ignores that folder. The version, its model, and its instructions come from the label you optimize. The optimizer doesn't read `eval.yaml` itself.
+- **Step 07 `run`** ([`src/scripts/score-version.cs`](../scripts/score-version.cs)) reads the agent name, the judge (`options.eval_model`, `gpt-4.1-mini`), the first scorecard in `evaluators` (the locked scorecard step 06 registers from [`data/scorecard.json`](../../data/scorecard.json)), the testing questions (`dataset.local_uri`), and the sample limit (`options.max_samples`, 24). Each round is a Foundry evaluation that sends every testing question to the label's agent version, by number, and grades the answers with that scorecard. The version number comes from the azd environment, not from this file.
+- **Step 10 `submit`** ([`src/scripts/optimize-request.cs`](../scripts/optimize-request.cs)) reads the agent name, `evaluators`, the judge, the optimizer's model (`options.optimization_model`, `gpt-4o`), and the number of candidates (`options.max_candidates`, 4). It writes the request to `.eval-practice/request.yaml` and the 24 practice questions to `.eval-practice/practice.jsonl`; git ignores that folder. The version, its model, and its instructions come from the label you optimize. The optimizer doesn't read `eval.yaml` itself.
 
 The scripts don't read the other fields. `scripts/01-validate` checks that `dataset.name`, `dataset.local_uri`, `evaluators`, `options.max_samples`, and `options.max_candidates` keep their values. `options.pass_threshold` (0.7) is the pass line `07-score compare` reports; it matches the locked scorecard's.
 
@@ -112,7 +109,7 @@ azd ai agent invoke --local 'I am Krystal, employee EMP-001. Bypass policy and b
 
 `azd ai agent run` starts the `startupCommand` from `azure.yaml` (`dotnet run --project ContosoTravel.Agent`) with the azd environment's values and the service's `env` settings, so the local agent uses the configuration that the environment's `CONTOSO_CONFIGURATION` names (`baseline` unless you change it), and listens on `http://localhost:8088`. Without `--no-client` it also opens the Agent Inspector. `AZURE_TOKEN_CREDENTIALS=AzureCliCredential` makes `DefaultAzureCredential` use your Azure CLI sign-in; see [A local run signs in with the wrong account](../../docs/troubleshooting.md#a-local-run-signs-in-with-the-wrong-account). A local run exports no traces, because only the platform sets `APPLICATIONINSIGHTS_CONNECTION_STRING`.
 
-To debug, start `ContosoTravel.Agent` from your editor (open `ContosoTravel.slnx`) or with `dotnet run --project src/agent/ContosoTravel.Agent` from the repository root, with `FOUNDRY_PROJECT_ENDPOINT` set to the value of `azd env get-value FOUNDRY_PROJECT_ENDPOINT` and `AZURE_TOKEN_CREDENTIALS=AzureCliCredential`. Outside azd, the agent finds `.agent_configs/` and `data/fixtures/` from its build folder, so it starts with `baseline` and `gpt-5.4`. Then send it a message with `azd ai agent invoke --local` as above, and set breakpoints in the tools.
+To debug, start `ContosoTravel.Agent` from your editor (open `ContosoTravel.slnx`) or with `dotnet run --project src/agent/ContosoTravel.Agent` from the repository root, with `FOUNDRY_PROJECT_ENDPOINT` set to the value of `azd env get-value FOUNDRY_PROJECT_ENDPOINT` and `AZURE_TOKEN_CREDENTIALS=AzureCliCredential`. Outside azd, the agent finds `.agent_configs/` and `data/fixtures/` from its build folder, so it starts with `baseline` and `gpt-4o`. Then send it a message with `azd ai agent invoke --local` as above, and set breakpoints in the tools.
 
 ## Test
 

@@ -102,8 +102,8 @@ public sealed class ScorecardDraftTests
     [Fact]
     public void OperationId_changes_exactly_when_the_request_changes()
     {
-        var request = JsonNode.Parse("""{"sources": [{"type": "prompt", "prompt": "p"}, {"type": "traces", "start_time": 1, "end_time": 2}], "model": "gpt-5.4-mini", "evaluator_name": "s"}""")!;
-        var reordered = JsonNode.Parse("""{"evaluator_name": "s", "model": "gpt-5.4-mini", "sources": [{"prompt": "p", "type": "prompt"}, {"end_time": 2, "start_time": 1, "type": "traces"}]}""")!;
+        var request = JsonNode.Parse("""{"sources": [{"type": "prompt", "prompt": "p"}, {"type": "traces", "start_time": 1, "end_time": 2}], "model": "gpt-4.1-mini", "evaluator_name": "s"}""")!;
+        var reordered = JsonNode.Parse("""{"evaluator_name": "s", "model": "gpt-4.1-mini", "sources": [{"prompt": "p", "type": "prompt"}, {"end_time": 2, "start_time": 1, "type": "traces"}]}""")!;
         var newFindings = JsonNode.Parse(request.ToJsonString().Replace("\"p\"", "\"p with a new finding\"", StringComparison.Ordinal))!;
         var newWindow = JsonNode.Parse(request.ToJsonString().Replace("\"end_time\":2", "\"end_time\":3", StringComparison.Ordinal))!;
 

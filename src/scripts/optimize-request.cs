@@ -15,7 +15,7 @@
 // questions of data/questions/exploring.jsonl (never the testing set). Writes src/agent/.eval-practice/request.yaml
 // exactly as yaml.safe_dump(request, sort_keys=False) did, and practice.jsonl as json.dumps lines. Calls no service.
 //
-//   dotnet run --file src/scripts/optimize-request.cs -- --version 3 --model gpt-5.4 --config baseline
+//   dotnet run --file src/scripts/optimize-request.cs -- --version 3 --model gpt-4o --config baseline
 //
 // Then: (cd src/agent && azd ai agent optimize --agent contoso-travel --config .eval-practice/request.yaml --no-wait --no-prompt)
 // stdout: one JSON line {"request_file", "practice_file", "display_name", "version", "model", "config", "practice_rows"},

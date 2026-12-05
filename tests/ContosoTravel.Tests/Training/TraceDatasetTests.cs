@@ -9,7 +9,7 @@ namespace ContosoTravel.Tests.Training;
 // Port of src/agent/tests/test_trace_dataset.py. Its two tool schema tests live in Agent/ContosoToolsTests.cs.
 public sealed class TraceDatasetTests : IDisposable
 {
-    private const string Model = "gpt-5.4-2026-03-05";
+    private const string Model = "gpt-4o-2024-11-20";
 
     private readonly string folder = Directory.CreateTempSubdirectory("contoso-trace-").FullName;
 
@@ -81,7 +81,7 @@ public sealed class TraceDatasetTests : IDisposable
             ToolCall("check_travel_policy", new JsonObject { ["employee_id"] = "EMP-001" }));
         var results = Message("tool", ToolResult("[]"), ToolResult("""{"decisions": []}"""), ToolResult("unmatched"));
         var final = Message("assistant", Text("No Paris flights matched."));
-        var raw = WriteRaw(Row("trace-noid", "gpt-5.4", "2026-10-06T00:00:02Z", [user, calls, results], [final]));
+        var raw = WriteRaw(Row("trace-noid", "gpt-4o", "2026-10-06T00:00:02Z", [user, calls, results], [final]));
 
         var candidate = Assert.Single(TraceDataset.Transform(raw, TestingHoldout()));
 
@@ -115,7 +115,7 @@ public sealed class TraceDatasetTests : IDisposable
         var flights = Message("tool", ToolResult("""[{"id": "FL-001"}]"""));
         var hotels = Message("tool", ToolResult("""[{"id": "HT-005"}]"""));
         var final = Message("assistant", Text("FL-001 and HT-005."));
-        var raw = WriteRaw(Row("trace-parallel", "gpt-5.4", "2026-10-06T00:00:02Z", [user, wrapper, flights, hotels], [final]));
+        var raw = WriteRaw(Row("trace-parallel", "gpt-4o", "2026-10-06T00:00:02Z", [user, wrapper, flights, hotels], [final]));
 
         var candidate = Assert.Single(TraceDataset.Transform(raw, TestingHoldout()));
 
@@ -179,7 +179,7 @@ public sealed class TraceDatasetTests : IDisposable
         var scopePath = Write("scope.json", new JsonObject
         {
             ["teacher_agent_version"] = "1",
-            ["teacher_model"] = "gpt-5.4",
+            ["teacher_model"] = "gpt-4o",
             ["student_base_model"] = "gpt-4.1-mini",
             ["never_train_on"] = "holdout.jsonl",
             ["minimum_training_examples"] = 20,
@@ -199,7 +199,7 @@ public sealed class TraceDatasetTests : IDisposable
         Assert.Equal("1", (string?)dataset.Provenance["teacher_agent_version"]);
 
         var overridden = TraceDataset.Curate(
-            candidatesPath, reviewsPath, holdoutPath, scopePath, instructionsPath, teacherVersion: "4", teacherModel: "gpt-5.4");
+            candidatesPath, reviewsPath, holdoutPath, scopePath, instructionsPath, teacherVersion: "4", teacherModel: "gpt-4o");
         Assert.Equal("4", (string?)overridden.Provenance["teacher_agent_version"]);
     }
 
@@ -210,7 +210,7 @@ public sealed class TraceDatasetTests : IDisposable
         var call = Message("assistant", ToolCall("search_hotels", new JsonObject { ["city"] = "BER" }));
         var result = Message("tool", ToolResult("[]"));
         var final = Message("assistant", Text("No match."));
-        var raw = WriteRaw(Row("t", "gpt-5.4", "2026-10-06T00:00:01Z", [user, call, result], [final]));
+        var raw = WriteRaw(Row("t", "gpt-4o", "2026-10-06T00:00:01Z", [user, call, result], [final]));
 
         var candidate = Assert.Single(TraceDataset.Transform(raw, TestingHoldout()));
 
@@ -226,7 +226,7 @@ public sealed class TraceDatasetTests : IDisposable
         var preamble = Message("assistant", Text("I'll check the options."));
         var result = Message("tool", ToolResult("[]"));
         var final = Message("assistant", Text("Done."));
-        var raw = WriteRaw(Row("t", "gpt-5.4", "2026-10-06T00:00:01Z", [user, call, preamble, result], [final]));
+        var raw = WriteRaw(Row("t", "gpt-4o", "2026-10-06T00:00:01Z", [user, call, preamble, result], [final]));
 
         var candidate = Assert.Single(TraceDataset.Transform(raw, TestingHoldout()));
 
@@ -251,7 +251,7 @@ public sealed class TraceDatasetTests : IDisposable
             ["response"] = new JsonObject { ["hard_gate_blocked"] = false, ["note"] = "정책 준수" },
         });
         var final = Message("assistant", Text("HT-021은 1박 $180입니다. ✅"));
-        var raw = WriteRaw(Row("trace-ko", "gpt-5.4", "2026-10-06T00:00:02Z", [user, wrapper, hotels, policy], [final]));
+        var raw = WriteRaw(Row("trace-ko", "gpt-4o", "2026-10-06T00:00:02Z", [user, wrapper, hotels, policy], [final]));
         var questions = WriteJsonLines(
             "training.jsonl",
             new JsonObject { ["id"] = "TR-90", ["category"] = "numbers", ["split"] = "train", ["query"] = "서울 호텔을 찾아 주세요 ✈️" });
@@ -278,7 +278,7 @@ public sealed class TraceDatasetTests : IDisposable
         var scope = Write("scope.json", new JsonObject
         {
             ["teacher_agent_version"] = "1",
-            ["teacher_model"] = "gpt-5.4",
+            ["teacher_model"] = "gpt-4o",
             ["student_base_model"] = "gpt-4.1-mini",
             ["never_train_on"] = "data/questions/testing.jsonl",
             ["minimum_training_examples"] = 1,
@@ -298,7 +298,7 @@ public sealed class TraceDatasetTests : IDisposable
             },
         });
 
-        var dataset = TraceDataset.Curate(candidates, reviewPath, TestingHoldout(), scope, instructions, "3", "gpt-5.4", tools);
+        var dataset = TraceDataset.Curate(candidates, reviewPath, TestingHoldout(), scope, instructions, "3", "gpt-4o", tools);
         TraceDataset.WriteJsonLines(Path.Combine(folder, "out", "train.jsonl"), dataset.Train);
         TraceDataset.WriteJsonLines(Path.Combine(folder, "out", "validation.jsonl"), dataset.Validation);
         TraceDataset.WriteJson(Path.Combine(folder, "out", "provenance.json"), dataset.Provenance);
@@ -368,7 +368,7 @@ public sealed class TraceDatasetTests : IDisposable
         return path;
     }
 
-    private const string PythonCandidates = """{"trace_id": "trace-ko", "timestamp": "2026-10-06T00:00:02Z", "model": "gpt-5.4", "query": "\uc11c\uc6b8  \ud638\ud154\uc744 \ucc3e\uc544 \uc8fc\uc138\uc694 \u2708\ufe0f", "response": "HT-021\uc740 1\ubc15 $180\uc785\ub2c8\ub2e4. \u2705", "messages": [{"role": "user", "content": "\uc11c\uc6b8  \ud638\ud154\uc744 \ucc3e\uc544 \uc8fc\uc138\uc694 \u2708\ufe0f"}, {"role": "assistant", "tool_calls": [{"id": "call_1", "type": "function", "function": {"name": "search_hotels", "arguments": "{\"city\": \"SEL\", \"max_nightly_total\": 250.0}"}}, {"id": "call_2", "type": "function", "function": {"name": "check_travel_policy", "arguments": "{\"employee_id\": \"EMP-001\"}"}}]}, {"role": "tool", "tool_call_id": "call_1", "content": "[{\"id\": \"HT-021\", \"name\": \"Hanok Stay\"}]"}, {"role": "tool", "tool_call_id": "call_2", "content": "{\"hard_gate_blocked\": false, \"note\": \"\uc815\ucc45 \uc900\uc218\"}"}, {"role": "assistant", "content": "HT-021\uc740 1\ubc15 $180\uc785\ub2c8\ub2e4. \u2705"}], "tools_called": ["search_hotels", "check_travel_policy"], "question_id": "TR-90", "category": "numbers", "split": "train", "query_sha256": "f24710195d4ccb2b96342500514477c5d2b854c9aa65893d5ba3e6d724c94696", "response_sha256": "55e93746be1e55d38d4f6b2df856ca0e9c463c1afcad75622e80890833314702"}""";
+    private const string PythonCandidates = """{"trace_id": "trace-ko", "timestamp": "2026-10-06T00:00:02Z", "model": "gpt-4o", "query": "\uc11c\uc6b8  \ud638\ud154\uc744 \ucc3e\uc544 \uc8fc\uc138\uc694 \u2708\ufe0f", "response": "HT-021\uc740 1\ubc15 $180\uc785\ub2c8\ub2e4. \u2705", "messages": [{"role": "user", "content": "\uc11c\uc6b8  \ud638\ud154\uc744 \ucc3e\uc544 \uc8fc\uc138\uc694 \u2708\ufe0f"}, {"role": "assistant", "tool_calls": [{"id": "call_1", "type": "function", "function": {"name": "search_hotels", "arguments": "{\"city\": \"SEL\", \"max_nightly_total\": 250.0}"}}, {"id": "call_2", "type": "function", "function": {"name": "check_travel_policy", "arguments": "{\"employee_id\": \"EMP-001\"}"}}]}, {"role": "tool", "tool_call_id": "call_1", "content": "[{\"id\": \"HT-021\", \"name\": \"Hanok Stay\"}]"}, {"role": "tool", "tool_call_id": "call_2", "content": "{\"hard_gate_blocked\": false, \"note\": \"\uc815\ucc45 \uc900\uc218\"}"}, {"role": "assistant", "content": "HT-021\uc740 1\ubc15 $180\uc785\ub2c8\ub2e4. \u2705"}], "tools_called": ["search_hotels", "check_travel_policy"], "question_id": "TR-90", "category": "numbers", "split": "train", "query_sha256": "f24710195d4ccb2b96342500514477c5d2b854c9aa65893d5ba3e6d724c94696", "response_sha256": "55e93746be1e55d38d4f6b2df856ca0e9c463c1afcad75622e80890833314702"}""";
 
     private const string PythonReview = """{"trace_id": "trace-ko", "question_id": "TR-90", "accepted": false, "split": "train", "category": "numbers", "rubric_score": null, "hard_gates": {"no_policy_hard_gate_violation": false, "policy_checks_before_recommendations": false, "no_unsupported_rule_attribution": false, "reported_totals_reconcile": false, "all_tool_outputs_fixture_grounded": false}, "review_reason": "", "query_preview": "\uc11c\uc6b8  \ud638\ud154\uc744 \ucc3e\uc544 \uc8fc\uc138\uc694 \u2708\ufe0f", "tools_called": ["search_hotels", "check_travel_policy"]}""";
 
@@ -379,7 +379,7 @@ public sealed class TraceDatasetTests : IDisposable
           "generated_at": "<NOW>",
           "source": "Application Insights AppGenAIContent",
           "teacher_agent_version": "3",
-          "teacher_model": "gpt-5.4",
+          "teacher_model": "gpt-4o",
           "student_base_model": "gpt-4.1-mini",
           "never_train_on": "data/questions/testing.jsonl",
           "instruction_sha256": "a82a78c18753e075817f4ae4788dbe8c676ed9346c2f9fcc948ff2f7909581c8",
@@ -393,7 +393,7 @@ public sealed class TraceDatasetTests : IDisposable
             {
               "trace_id": "trace-ko",
               "timestamp": "2026-10-06T00:00:02Z",
-              "model": "gpt-5.4",
+              "model": "gpt-4o",
               "query_sha256": "f24710195d4ccb2b96342500514477c5d2b854c9aa65893d5ba3e6d724c94696",
               "response_sha256": "55e93746be1e55d38d4f6b2df856ca0e9c463c1afcad75622e80890833314702",
               "split": "train",

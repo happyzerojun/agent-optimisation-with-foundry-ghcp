@@ -45,7 +45,7 @@ using ContosoTravel.Shared;
 
 var applyOption = new Option<bool>("--apply") { Description = "Upload question sets, register the locked scorecard, and draft one." };
 var endpointOption = new Option<string?>("--project-endpoint") { Description = "Foundry project endpoint (default: FOUNDRY_PROJECT_ENDPOINT).", HelpName = "url" };
-var modelOption = new Option<string>("--model-deployment") { Description = "Deployment that drafts the scorecard.", HelpName = "name", DefaultValueFactory = _ => "gpt-5.4-mini" };
+var modelOption = new Option<string>("--model-deployment") { Description = "Deployment that drafts the scorecard.", HelpName = "name", DefaultValueFactory = _ => "gpt-4.1-mini" };
 var pollOption = new Option<int>("--poll-interval") { Description = "Seconds between draft status checks.", HelpName = "seconds", DefaultValueFactory = _ => 10 };
 var command = new RootCommand(
     "Register the locked travel scorecard and draft one from v1 traces. Without --apply, only the local inputs are "

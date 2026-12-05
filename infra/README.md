@@ -49,8 +49,8 @@ main.bicep                                    subscription scope: resource group
 | `webExists` | `${SERVICE_WEB_RESOURCE_EXISTS=false}` | azd sets the variable before every provision ([image upsert](#web-app)). |
 | `contosoConfiguration` | `${CONTOSO_CONFIGURATION=baseline}` | Web setting `CONTOSO_CONFIGURATION`. |
 | `contosoInstructionSha` | `${CONTOSO_INSTRUCTION_SHA}` | Web setting `CONTOSO_INSTRUCTION_SHA`; not set while empty. |
-| `modelDeploymentName` | `gpt-5.4` | Baseline model deployment; must be one of `deployments`. |
-| `deployments` | five entries | See [Models and capacity](#models-and-capacity). |
+| `modelDeploymentName` | `gpt-4o` | Baseline model deployment; must be one of `deployments`. |
+| `deployments` | two entries | See [Models and capacity](#models-and-capacity). |
 | `includeAcr`, `monitoringMode` | `true`, `create` | Ejected values the app modules rely on: the web pulls from this registry and logs to this monitoring. |
 | Network parameters | off | Ejected defaults: public account, no virtual network. |
 
@@ -69,7 +69,7 @@ azd saves every output to the environment (`azd env get-values`). No output carr
 | `AZURE_APPLICATION_INSIGHTS_RESOURCE_ID`, `AZURE_APPLICATION_INSIGHTS_APP_ID`, `AZURE_LOG_ANALYTICS_WORKSPACE_RESOURCE_ID` | monitoring resource IDs and app ID | scripts |
 | `AZURE_AI_PROJECT_APPINSIGHTS_CONNECTION_NAME` | `azd-appinsights-<hash>` | Foundry extensions |
 | `AZURE_FOUNDRY_NETWORK_MODE`, `AZURE_FOUNDRY_MANAGED_ISOLATION_MODE`, `AZD_FOUNDRY_MONITORING_MODE`, `AZD_MONITORING_PRIVATE_LINK_SCOPE_ID` | `none`, empty, `create`, empty | Foundry extensions |
-| `AZURE_AI_MODEL_DEPLOYMENT_NAME` | `modelDeploymentName` (`gpt-5.4`) | agent settings in `azure.yaml` |
+| `AZURE_AI_MODEL_DEPLOYMENT_NAME` | `modelDeploymentName` (`gpt-4o`) | agent settings in `azure.yaml` |
 | `AZURE_CONTAINER_APPS_ENVIRONMENT_ID`, `AZURE_CONTAINER_APPS_ENVIRONMENT_NAME` | `cae-<token>` | scripts |
 | `AZURE_RESOURCE_WEB_ID`, `SERVICE_WEB_NAME` | the web app resource ID, `web` | checks |
 | `WEB_URL` | `https://web.<environment domain>` | setup summary, checks |
@@ -100,7 +100,7 @@ The portal runs as Container App `web` in the Consumption workload profile with 
 | `CONTOSO_AGENT_NAME` | `contoso-travel` |
 | `CONTOSO_CONFIGURATION` | `contosoConfiguration` (default `baseline`) |
 | `CONTOSO_INSTRUCTION_SHA` | `contosoInstructionSha`; not set while empty |
-| `CONTOSO_MODEL_DEPLOYMENT` | `modelDeploymentName` (`gpt-5.4`) |
+| `CONTOSO_MODEL_DEPLOYMENT` | `modelDeploymentName` (`gpt-4o`) |
 | `CONTOSO_FIXTURES_DIR` | `/app/fixtures` |
 | `CONTOSO_PORTAL_PROMPTS_FILE` | `/app/portal-prompts.json` |
 
@@ -111,17 +111,14 @@ The portal runs as Container App `web` in the Consumption workload profile with 
 
 ## Models and capacity
 
-Setup deploys every model the session needs, so nobody waits on a manual deployment later. The deployments are declared once, in `main.parameters.json` (`deployments`); with `infra.provider: bicep`, a `deployments` list in `azure.yaml` is not applied. Change models there, then run `azd provision`.
+Setup deploys the two models supported by this subscription. Insights runs, Model Router, and fine-tuning are disabled because their judge/router/custom deployments are outside this model set. The deployments are declared once, in `main.parameters.json` (`deployments`); with `infra.provider: bicep`, a `deployments` list in `azure.yaml` is not applied. Change models there, then run `azd provision`.
 
 | Deployment | Model | Capacity (thousand tokens per minute) | Used for |
 |---|---|---:|---|
-| `gpt-5.4` | `gpt-5.4` 2026-03-05 | 300 | v1, the optimizer's reasoning |
-| `gpt-5.4-mini` | `gpt-5.4-mini` 2026-03-17 | 300 | Scorecard judge |
-| `gpt-4.1-mini` | `gpt-4.1-mini` 2025-04-14 | 100 | Base for fine-tuning |
-| `model-router` | `model-router` 2025-11-18 | 300 | v2 |
-| `insights-judge` | `gpt-5.6-sol` 2026-07-09 | 500 | Agent Insights (reads every trace in the window, so it needs headroom) |
+| `gpt-4o` | `gpt-4o` 2024-11-20 | 300 | Baseline agent and optimizer |
+| `gpt-4.1-mini` | `gpt-4.1-mini` 2025-04-14 | 100 | Scorecard judge |
 
-All use the `GlobalStandard` SKU. `modelDeploymentName` names the baseline deployment (`gpt-5.4`); it becomes `AZURE_AI_MODEL_DEPLOYMENT_NAME`, which the agent uses when its configuration names no model. The fine-tuned `contoso-student` is deployed by step 09 on Developer tier. Preflight refuses to start if any core model lacks the quota above.
+Both use the `GlobalStandard` SKU. `modelDeploymentName` names the baseline deployment (`gpt-4o`); it becomes `AZURE_AI_MODEL_DEPLOYMENT_NAME`, which the agent uses when its configuration names no model. Preflight refuses to start if either deployment is missing the model catalog entry, SKU, or quota above.
 
 ## RBAC
 
@@ -151,7 +148,7 @@ The assignments follow the current [Microsoft Foundry RBAC guidance](https://lea
 ### Validation
 
 - `scripts/preflight` (`.sh` or `.ps1`) checks sign-in, the subscription, the model catalog, and quota before anything is created, and that a subscription that runs on credits builds the images locally.
-- `scripts/03-check` (`.sh` or `.ps1`) checks the five model deployments, the agent, web health, and the web identity's assignments, and shows recent trace counts (informational; they never fail the check).
+- `scripts/03-check` (`.sh` or `.ps1`) checks the two supported model deployments, the agent, web health, and the web identity's assignments, and shows recent trace counts (informational; they never fail the check).
 - Fine-tuning and evaluation commands use the presenter's identity and the roles above; preflight stops when required access is unavailable.
 
 Do not copy role GUIDs into app modules.

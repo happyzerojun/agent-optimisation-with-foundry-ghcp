@@ -10,6 +10,8 @@ traces, review decisions, training data, and the conversation transcript are
 not included. Those files remain private under `.azure/`; this record alone
 cannot restore the original cloud environments or resume their jobs.
 
+> These runs predate the current subscription restriction. Their recorded model and stage results are historical; the active setup permits only `gpt-4o` and `gpt-4.1-mini`.
+
 ## .NET pilots, December 2026
 
 Two full walkthroughs, pilot A and pilot B, ran side by side in separate

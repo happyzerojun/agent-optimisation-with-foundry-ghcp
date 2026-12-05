@@ -18,8 +18,8 @@ public class OptimizeRequestTests
           - name: contoso-travel-scorecard
             version: '2'
         options:
-          eval_model: gpt-5.4-mini
-          optimization_model: gpt-5.4
+          eval_model: gpt-4.1-mini
+          optimization_model: gpt-4o
           max_candidates: 3
           pass_threshold: 0.5
         """.ReplaceLineEndings("\n");
@@ -69,7 +69,7 @@ public class OptimizeRequestTests
           name: contoso-travel
           version: '3'
         optimization_model_configuration:
-          model: gpt-5.4
+          model: gpt-4o
         optimization_configuration:
           type: agent_optimization
           agent_optimization_space:
@@ -81,7 +81,7 @@ public class OptimizeRequestTests
               \ tools for every factual claim: never invent prices, taxes, or \u201Cpolicy\
               \ outcomes\u201D.\n  - Indented detail # with a hash, and a rule ID like CT-11\
               \ that must stay exactly as written.\n"
-            current_model: gpt-5.4
+            current_model: gpt-4o
           candidate_search_configuration:
             max_candidates: 3
           evaluation_configuration:
@@ -191,7 +191,7 @@ public class OptimizeRequestTests
             - name: contoso-travel-scorecard
               version: '2'
             evaluation_model:
-              model: gpt-5.4-mini
+              model: gpt-4.1-mini
         """.ReplaceLineEndings("\n") + "\n";
 
     [Fact]
@@ -200,7 +200,7 @@ public class OptimizeRequestTests
         var settings = Assert.IsType<JsonObject>(PyYaml.Load(EvalYaml));
         var practice = OptimizeRequest.PracticeRows(Questions);
 
-        var request = OptimizeRequest.Build(settings, "3", "gpt-5.4", Instructions, practice);
+        var request = OptimizeRequest.Build(settings, "3", "gpt-4o", Instructions, practice);
 
         Assert.Equal(ExpectedYaml, PyYaml.Dump(request));
         var lines = OptimizeRequest.PracticeJsonLines(practice).Split('\n');
@@ -217,8 +217,8 @@ public class OptimizeRequestTests
         var settings = Assert.IsType<JsonObject>(PyYaml.Load(EvalYaml));
         var practice = OptimizeRequest.PracticeRows(Questions);
 
-        var tooFew = Assert.Throws<ScriptException>(() => OptimizeRequest.Build(settings, "3", "gpt-5.4", Instructions, [.. practice.Take(23)]));
-        var empty = Assert.Throws<ScriptException>(() => OptimizeRequest.Build(settings, "3", "gpt-5.4", " \n", practice));
+        var tooFew = Assert.Throws<ScriptException>(() => OptimizeRequest.Build(settings, "3", "gpt-4o", Instructions, [.. practice.Take(23)]));
+        var empty = Assert.Throws<ScriptException>(() => OptimizeRequest.Build(settings, "3", "gpt-4o", " \n", practice));
 
         Assert.Equal("expected 24 practice rows, found 23", tooFew.Message);
         Assert.Equal("baseline instructions must not be empty", empty.Message);

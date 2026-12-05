@@ -23,10 +23,10 @@ Ask Agent Insights to read recent traces and explain where the agent struggles.
 
 Usage: ./scripts/05-insights.ps1 [-Label v1] [-Inspect] [-LookbackHours N] [-Environment contoso-travel-NNNNNN]
 
-By default this starts one Insights run over the last 3 hours of traces using
-the insights-judge deployment, waits for it, prints the findings, and saves
-them (without IDs) to .azure/<environment>/insights/findings.json so step 06
-can use them. -Inspect only reads and saves existing findings.
+Running Insights is disabled: its required judge model is not available in
+this subscription (supported models: gpt-4o and gpt-4.1-mini). The run is
+refused before accessing Azure. -Inspect only reads and saves existing
+findings and remains available.
 
 -Label names whose traces you're checking. v1 saves to findings.json (used by
 step 06); any other label saves to findings-<label>.json, so a later check on
@@ -47,8 +47,12 @@ if ($UnknownArguments) {
 
 . (Join-Path $PSScriptRoot '_common.ps1')
 try {
-    Get-LabelKey $Label | Out-Null
+    if (-not $Inspect) {
+        [Console]::Error.WriteLine('Agent Insights is disabled: its required judge model is not available in this subscription (supported models: gpt-4o and gpt-4.1-mini).')
+        exit 9
+    }
 
+    Get-LabelKey $Label | Out-Null
     $session = Use-Environment $Environment
     $stateRoot = $session.StateRoot -replace '\\', '/'
     $version = Get-VersionFor $Label
@@ -57,10 +61,7 @@ try {
     }
     $saveFile = if ($Label -ceq 'v1') { "$stateRoot/insights/findings.json" } else { "$stateRoot/insights/findings-$Label.json" }
 
-    $arguments = @('--lookback-hours', $LookbackHours, '--model-deployment', 'insights-judge', '--project-endpoint', $session.ProjectEndpoint, '--save', $saveFile)
-    if (-not $Inspect) {
-        $arguments = @('--run') + $arguments
-    }
+    $arguments = @('--lookback-hours', $LookbackHours, '--model-deployment', 'gpt-4.1-mini', '--project-endpoint', $session.ProjectEndpoint, '--save', $saveFile)
     Invoke-ContosoApp run-agent-insights $arguments | Out-Null
     exit $LASTEXITCODE
 }

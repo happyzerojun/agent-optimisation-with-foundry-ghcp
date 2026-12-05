@@ -10,7 +10,7 @@ Most steps involve waiting on the cloud. Do them the day before, so that during 
 
 | When | Steps | Result |
 |---|---|---|
-| **The day before** | 01 → 08 (09 if you show fine-tuning) | v1 and v2 built and scored; traces, Insights findings, and both scorecards ready. Submit fine-tuning early: in our run the job waited about an hour for GPUs before a 16-minute training. |
+| **The day before** | 01 → 04, then 06 → 07 | v1 built and scored; traces and scorecard ready. Insights execution and the Model Router/fine-tuning comparisons are blocked for this subscription. |
 | **A few hours before** | 10 → 11 → 07, then 11 `tools` → 07, then 10 again | v3 and v3-tools scored, and the second optimizer round's candidates waiting for review |
 | **During the workshop** | The portal, Foundry, `07-score compare`, `10-optimize status`, `11-promote` | You show and explain; nothing long-running |
 | **After** | 12 | Everything deleted |
@@ -46,7 +46,7 @@ Participants read the same results in [Read the results](README.md#read-the-resu
 
 1. Show the **Rubric Evaluator** in Foundry (**Evaluations → Evaluators**): `contoso-travel-scorecard-draft` next to `contoso-travel-scorecard`. Walk through the draft's dimensions, point out which ones trace back to an Insights finding rather than a generic template, and compare them with the locked scorecard that does the grading.
 2. Show v1's score on the testing questions. Explain that the testing questions are new to every version.
-3. Show the **Model Router** deployment in Foundry (**Models → `model-router`**) and explain v2 (one change: the model). Then v2-alt (one change: a smaller, trained model).
+3. Explain that Model Router and fine-tuning comparisons are blocked for this subscription because they require unsupported model deployments. Do not attempt to create either deployment.
 4. Show the climb table and the staircase chart, and talk through them:
    - **Up** means the whole 95% interval is above zero. A difference inside the wobble is **flat**, however good it looks.
    - **Better quality** is only better if the policy decisions stay right. Check the policy column and the weakest area.

@@ -10,12 +10,12 @@
 #:include _common/Foundry.cs
 #:include _lib/InsightFindings.cs
 
-// Inspects or runs Agent Insights for the deployed Contoso Travel agent (step 05). A port of run_agent_insights.py:
+// Inspects or runs Agent Insights for the deployed Contoso Travel agent (step 05). Running is disabled because its
+// judge model is not one of the two models supported by this subscription. A port of run_agent_insights.py:
 // the same monitor rules (refuse more than one monitor or a different judge, create a disabled monitor only with
 // --run, wait for an active run instead of starting a second one) and the same findings file.
 //
-//   dotnet run --file src/scripts/run-agent-insights.cs -- --run --lookback-hours 3 --model-deployment insights-judge \
-//     --save .azure/<environment>/insights/findings.json
+//   dotnet run --file src/scripts/run-agent-insights.cs -- --lookback-hours 3 --model-deployment gpt-4.1-mini
 //
 // --save writes the findings without IDs as json.dumps(findings, indent=2), the file step 06 drafts the scorecard from.
 // stdout: one JSON line {"monitor_id", "run_id", "status", "findings", "saved"}; the run history, progress, and
@@ -37,11 +37,10 @@ var runOption = new Option<bool>("--run") { Description = "Start one on-demand I
 var lookbackOption = new Option<int>("--lookback-hours") { Description = "Hours of traces the run reads.", HelpName = "hours", DefaultValueFactory = _ => 3 };
 var endpointOption = new Option<string?>("--project-endpoint") { Description = "Foundry project endpoint (default: FOUNDRY_PROJECT_ENDPOINT).", HelpName = "url" };
 var agentOption = new Option<string>("--agent-name") { Description = "Hosted agent name.", HelpName = "name", DefaultValueFactory = _ => "contoso-travel" };
-var modelOption = new Option<string?>("--model-deployment") { Description = "Judge deployment (default: FOUNDRY_MODEL_NAME, AZURE_AI_INSIGHTS_JUDGE_DEPLOYMENT_NAME, or insights-judge).", HelpName = "name" };
+var modelOption = new Option<string?>("--model-deployment") { Description = "Judge deployment to inspect (default: FOUNDRY_MODEL_NAME, AZURE_AI_INSIGHTS_JUDGE_DEPLOYMENT_NAME, or gpt-4.1-mini).", HelpName = "name" };
 var saveOption = new Option<string?>("--save") { Description = "Save findings (without IDs) to this JSON file.", HelpName = "file" };
 var command = new RootCommand(
-    "Inspect the existing Agent Insights monitor. Add --run to start one on-demand analysis without deleting or "
-    + "resetting monitor state.")
+    "Inspect the existing Agent Insights monitor. Starting an Insights run is disabled for this subscription.")
 {
     runOption, lookbackOption, endpointOption, agentOption, modelOption, saveOption,
 };
@@ -76,6 +75,11 @@ internal static class Insights
 
     public static async Task<int> RunAsync(bool run, int lookbackHours, string? endpoint, string agentName, string? modelDeployment, string? save, CancellationToken cancellationToken)
     {
+        if (run)
+        {
+            throw new ScriptException("Agent Insights is disabled: its required judge model is not available in this subscription (supported models: gpt-4o and gpt-4.1-mini).");
+        }
+
         if (lookbackHours < 1)
         {
             throw new ScriptException("--lookback-hours must be at least 1");
@@ -84,7 +88,7 @@ internal static class Insights
         var judge = NonEmpty(modelDeployment)
             ?? NonEmpty(Environment.GetEnvironmentVariable("FOUNDRY_MODEL_NAME"))
             ?? AzdEnv.Current.TryGet("AZURE_AI_INSIGHTS_JUDGE_DEPLOYMENT_NAME")
-            ?? "insights-judge";
+            ?? "gpt-4.1-mini";
         endpoint = Foundry.Endpoint(endpoint) ?? throw new ScriptException("Set FOUNDRY_PROJECT_ENDPOINT or select an azd environment that defines it.");
 
         var monitors = Foundry.CreateProjectClient(endpoint).AgentInsightMonitors;

@@ -2,6 +2,8 @@
 <#
 .SYNOPSIS
   Build v2: the same agent and instructions, but Model Router picks the model.
+  This step is disabled because Model Router is not one of the supported models
+  (gpt-4o and gpt-4.1-mini).
 .DESCRIPTION
   The PowerShell twin of scripts/08-model-router.sh. Run it with: ./scripts/08-model-router.ps1 -Help
 #>
@@ -51,6 +53,9 @@ try {
         'quality' { $label = 'v2-quality'; $deployment = 'model-router-quality' }
         default { Exit-Script 2 "Unknown mode $Mode. Use balanced or quality." }
     }
+
+    [Console]::Error.WriteLine('Model Router is disabled: it is not one of the supported models (gpt-4o and gpt-4.1-mini).')
+    exit 9
 
     $session = Use-Environment $Environment
     $stateRoot = $session.StateRoot -replace '\\', '/'

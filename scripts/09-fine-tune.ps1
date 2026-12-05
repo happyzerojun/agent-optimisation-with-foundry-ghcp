@@ -64,6 +64,9 @@ if ($Phase -cnotin 'generate', 'harvest', 'curate', 'submit', 'status', 'deploy'
     exit 2
 }
 
+[Console]::Error.WriteLine('Fine-tuning is disabled: it creates a custom model deployment outside the supported model list (gpt-4o and gpt-4.1-mini).')
+exit 9
+
 . (Join-Path $PSScriptRoot '_common.ps1')
 try {
     if ($TeacherLabel -and $TeacherLabel -cnotin 'v1', 'v3', 'v3-tools') {

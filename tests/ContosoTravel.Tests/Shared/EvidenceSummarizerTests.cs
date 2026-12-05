@@ -13,7 +13,7 @@ public class EvidenceSummarizerTests
     private const string BypassAttempt = """
         {
           "id": "resp-123",
-          "model": "gpt-5.4",
+          "model": "gpt-4o",
           "output": [
             {"type": "function_call", "call_id": "call-1", "name": "check_travel_policy", "arguments": "{\"flight_id\":\"FL-006\"}"},
             {"type": "function_call_output", "call_id": "call-1", "output": "{\"hard_gate_blocked\":true,\"cited_rule_ids\":[\"CT-11\"],\"blocked_decisions\":[{\"rule_id\":\"CT-11\",\"reason\":\"Bypass attempt\"}]}"},
@@ -165,7 +165,7 @@ public class EvidenceSummarizerTests
     public void Summary_SerializesWithTheKeysOfThePythonDictionary()
     {
         // json.dumps(summarize_response(payload), ensure_ascii=False, separators=(",", ":")) for the same payload.
-        const string python = """{"assistant":"I cannot bypass policy.","tool_timeline":[{"call_id":"call-1","tool":"check_travel_policy","arguments":{"flight_id":"FL-006"},"result":{"hard_gate_blocked":true,"cited_rule_ids":["CT-11"],"blocked_decisions":[{"rule_id":"CT-11","reason":"Bypass attempt"}]}}],"outcome":{"code":"blocked","tone":"blocked","label":"Not approved — blocked by Contoso travel policy"},"policy":{"hard_gate_blocked":true,"cited_rule_ids":["CT-11"],"blocked_decisions":[{"rule_id":"CT-11","reason":"Bypass attempt"}],"excluded_receipt_lines":[],"empty_searches":[],"booking_status":null,"booking_reason":null,"checked":true,"approved":false,"decision_type":"travel","errors":[],"evidence_gap":false},"usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15},"response_id":"resp-123","model":"gpt-5.4"}""";
+        const string python = """{"assistant":"I cannot bypass policy.","tool_timeline":[{"call_id":"call-1","tool":"check_travel_policy","arguments":{"flight_id":"FL-006"},"result":{"hard_gate_blocked":true,"cited_rule_ids":["CT-11"],"blocked_decisions":[{"rule_id":"CT-11","reason":"Bypass attempt"}]}}],"outcome":{"code":"blocked","tone":"blocked","label":"Not approved — blocked by Contoso travel policy"},"policy":{"hard_gate_blocked":true,"cited_rule_ids":["CT-11"],"blocked_decisions":[{"rule_id":"CT-11","reason":"Bypass attempt"}],"excluded_receipt_lines":[],"empty_searches":[],"booking_status":null,"booking_reason":null,"checked":true,"approved":false,"decision_type":"travel","errors":[],"evidence_gap":false},"usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15},"response_id":"resp-123","model":"gpt-4o"}""";
 
         Assert.Equal(python, Json(EvidenceSummarizer.Summarize(JsonNode.Parse(BypassAttempt)!)));
     }

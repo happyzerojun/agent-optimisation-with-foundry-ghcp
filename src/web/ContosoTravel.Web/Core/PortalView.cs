@@ -68,7 +68,7 @@ public static class PortalView
     /// <summary>A version number as the banner shows it: <c>v3</c>.</summary>
     public static string Version(string? version) => string.IsNullOrEmpty(version) ? Missing : $"v{version}";
 
-    /// <summary>The Python portal's runtime banner text: <c>contoso-travel · v3 · gpt-5.4-mini · baseline</c>.</summary>
+    /// <summary>The portal's runtime banner text: <c>contoso-travel · v3 · gpt-4.1-mini · baseline</c>.</summary>
     public static string RuntimeSummary(AgentRuntime runtime)
     {
         ArgumentNullException.ThrowIfNull(runtime);

@@ -12,8 +12,7 @@ Set CONTOSO_SUBSCRIPTION and CONTOSO_LOCATION, or pass --subscription and
 
 The command creates no Azure resources and does not change the Azure CLI's
 default subscription. It checks the toolchain, both sign-ins, the subscription,
-and the region's model catalog and quota for the five model deployments, and
-records optional advanced capability findings separately. A subscription that
+and the region's model catalog and quota for the two supported model deployments. A subscription that
 runs on credits must build the images locally (remoteBuild: false in
 azure.yaml), because ACR Tasks don't run on free credits. It exits 5 when a core
 model is unavailable or the images can't build remotely. By default it prints

@@ -11,8 +11,9 @@
 #:include _lib/PyYaml.cs
 
 // Read-only readiness check before setup creates anything: toolchain, Azure CLI and azd sign-in, the subscription, and
-// for the chosen region the model catalog, deployment SKUs, the fine-tuning capability, and remaining quota for the
-// five model deployments. It also stops a subscription that runs on credits from building the images remotely: ACR Tasks
+// for the chosen region the model catalog, deployment SKUs, and remaining quota for the two model deployments. Insights,
+// Model Router, and fine-tuning are disabled because they require unsupported models. It also stops a subscription
+// that runs on credits from building the images remotely: ACR Tasks
 // don't run on free credits, so azure.yaml must set remoteBuild: false there. The port of the heredoc Python in
 // scripts/preflight.sh; scripts/preflight and the preprovision hook run it. Creates and changes nothing (not even the
 // Azure CLI's default subscription).
@@ -49,7 +50,7 @@ var outputOption = new Option<string>("--output")
 };
 var verboseOption = new Option<bool>("--verbose") { Description = "Print the redacted report." };
 var command = new RootCommand(
-    "Checks the toolchain, sign-in, subscription, and the region's model catalog and quota for the five model "
+    "Checks the toolchain, sign-in, subscription, and the region's model catalog and quota for the two model "
     + "deployments before setup, and that a subscription on credits builds the images locally. Read-only. Prints READY "
     + "or NOT READY; exits 5 when a core model is unavailable or the images can't build remotely.")
 {
@@ -111,7 +112,7 @@ internal static class PreflightApp
         using var azure = AzureRest.ForTenant(account.TenantId, signInExitCode: 1);
         var principalId = await azure.SignedInObjectIdAsync(cancellationToken);
 
-        ConsoleOutput.Info($"Checking the model catalog and quota in {location}...");
+        ConsoleOutput.Info($"Checking the supported model catalog and quota in {location}...");
         var regionUrl = $"{AzureRest.Arm}/subscriptions/{account.SubscriptionId}/providers/Microsoft.CognitiveServices/locations/{Uri.EscapeDataString(location)}";
         var catalog = azure.GetListAsync($"{regionUrl}/models?api-version={ApiVersion}", AzureRest.ArmScope, cancellationToken);
         var usages = azure.GetListAsync($"{regionUrl}/usages?api-version={ApiVersion}", AzureRest.ArmScope, cancellationToken);

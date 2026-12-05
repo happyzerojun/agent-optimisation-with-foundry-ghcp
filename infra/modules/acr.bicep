@@ -54,7 +54,8 @@ resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
     type: 'SystemAssigned'
   }
   properties: {
-    adminUserEnabled: false
+    // Admin user on: Container Apps express environments reject system-identity registry auth.
+    adminUserEnabled: true
     publicNetworkAccess: enableNetworkIsolation ? 'Disabled' : 'Enabled'
     zoneRedundancy: 'Disabled'
   }

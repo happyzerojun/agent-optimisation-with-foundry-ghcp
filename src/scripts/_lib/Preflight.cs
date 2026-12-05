@@ -1,5 +1,5 @@
 // Model readiness rules for the file-based apps in src/scripts: `#:include _lib/Preflight.cs`. Used by preflight.cs
-// (catalog, quota, and image builds) and check-deployment.cs (the five deployment names).
+// (catalog, quota, and image builds) and check-deployment.cs (the two supported deployment names).
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -27,35 +27,28 @@ public sealed record ModelRequirement(
 public sealed record PreflightTarget(string SubscriptionId, string SubscriptionName, string? PrincipalId, string Location, DateTimeOffset CheckedAt);
 
 /// <summary>
-/// The region checks of <c>scripts/preflight.sh</c>: the five model deployments setup creates and the optional
-/// fine-tuning capability, judged against the regional model catalog and quota usage.
+/// The region checks of <c>scripts/preflight.sh</c>: the two supported model deployments, judged against the
+/// regional model catalog and quota usage.
 /// </summary>
 public static class Preflight
 {
     /// <summary>
-    /// The five deployments setup creates. Keep them in step with the model deployments of the infrastructure; the
+    /// The two deployments setup creates. Keep them in step with the model deployments of the infrastructure; the
     /// minimum remaining quota is each deployment's capacity.
     /// </summary>
     public static IReadOnlyList<ModelRequirement> CoreModels { get; } =
     [
-        new("gpt-5.4", "gpt-5.4", "2026-03-05", "GlobalStandard", "OpenAI.GlobalStandard.gpt-5.4", 300),
-        new("gpt-5.4-mini", "gpt-5.4-mini", "2026-03-17", "GlobalStandard", "OpenAI.GlobalStandard.gpt-5.4-mini", 300),
+        new("gpt-4o", "gpt-4o", "2024-11-20", "GlobalStandard", "OpenAI.GlobalStandard.gpt-4o", 300),
         new("gpt-4.1-mini", "gpt-4.1-mini", "2025-04-14", "GlobalStandard", "OpenAI.GlobalStandard.gpt4.1-mini", 100),
-        new("model-router", "model-router", "2025-11-18", "GlobalStandard", "OpenAI.GlobalStandard.ModelRouter", 300),
-        new("insights-judge", "gpt-5.6-sol", "2026-07-09", "GlobalStandard", "OpenAI.GlobalStandard.gpt-5.6-sol", 500),
     ];
 
-    /// <summary>Optional capabilities: findings become warnings, never NOT READY.</summary>
-    public static IReadOnlyList<ModelRequirement> AdvancedModels { get; } =
-    [
-        new("gpt-4.1-mini-fine-tuning", "gpt-4.1-mini", "2025-04-14", "GlobalStandard", "OpenAI.GlobalStandard.gpt4.1-mini-finetune", 10, "globalFineTune"),
-    ];
+    /// <summary>No optional model capabilities are needed by the supported workflow.</summary>
+    public static IReadOnlyList<ModelRequirement> AdvancedModels { get; } = [];
 
     private static readonly string[] Notes =
     [
-        "gpt-oss models are intentionally excluded from fine-tuning.",
-        "Agent Optimizer is generally available; no preview or allow-list access is needed.",
-        "Foundry and Microsoft Learn MCP status is verified in VS Code Agent mode.",
+        "Insights and Model Router are disabled because they require models beyond gpt-4o and gpt-4.1-mini.",
+        "Fine-tuning is disabled because it creates a custom model deployment outside the supported model list.",
     ];
 
     // Offers (quotaId prefixes) that run on free or promotional credits, whatever their spending limit.

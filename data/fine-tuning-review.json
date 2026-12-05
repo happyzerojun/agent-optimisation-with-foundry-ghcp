@@ -1,7 +1,7 @@
 {
   "name": "contoso-travel-fine-tuning-review",
   "teacher_agent_version": "1",
-  "teacher_model": "gpt-5.4",
+  "teacher_model": "gpt-4o",
   "student_base_model": "gpt-4.1-mini",
   "student_deployment": "contoso-student",
   "questions": "data/questions/training.jsonl",

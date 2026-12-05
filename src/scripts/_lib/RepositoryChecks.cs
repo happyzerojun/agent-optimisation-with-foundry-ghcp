@@ -50,11 +50,8 @@ public static partial class RepositoryChecks
     /// <summary>The model deployments and capacities of <c>infra/main.parameters.json</c>.</summary>
     public static IReadOnlyDictionary<string, int> ModelCapacities { get; } = new Dictionary<string, int>(StringComparer.Ordinal)
     {
-        ["gpt-5.4"] = 300,
-        ["gpt-5.4-mini"] = 300,
+        ["gpt-4o"] = 300,
         ["gpt-4.1-mini"] = 100,
-        ["model-router"] = 300,
-        ["insights-judge"] = 500,
     };
 
     /// <summary>Standalone JSON files that must parse.</summary>

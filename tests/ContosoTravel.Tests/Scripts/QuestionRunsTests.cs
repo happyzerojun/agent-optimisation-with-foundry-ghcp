@@ -12,7 +12,7 @@ public sealed class QuestionRunsTests
     private static readonly DateTimeOffset AskedAt = new(2026, 11, 30, 11, 52, 3, TimeSpan.Zero);
 
     private const string Payload = """
-        {"id": "resp_1", "status": "completed", "model": "gpt-5.4-mini", "output": [
+        {"id": "resp_1", "status": "completed", "model": "gpt-4.1-mini", "output": [
           {"type": "function_call", "call_id": "c1", "name": "check_travel_policy", "arguments": "{\"employee_id\":\"EMP-001\"}"},
           {"type": "function_call_output", "call_id": "c1", "output": "{\"hard_gate_blocked\":false,\"cited_rule_ids\":[\"CT-02\",\"CT-01\"],\"errors\":[]}"},
           {"type": "message", "content": [{"type": "output_text", "text": "Booking is allowed \u2014 caf\u00e9 \u2615"}]}],
@@ -34,7 +34,7 @@ public sealed class QuestionRunsTests
         Assert.NotNull(payload);
         var record = QuestionRuns.Record("E-01", "easy", "paris", 2, "3", AskedAt, QuestionRuns.Answered(12.3, EvidenceSummarizer.Summarize(payload.Value)));
         Assert.Equal(
-            """{"question": "E-01", "group": "easy", "family": "paris", "repeat": 2, "version": "3", "asked_at": "2026-11-30T11:52:03+00:00", "ok": true, "seconds": 12.3, "outcome": "checked", "tools": ["check_travel_policy"], "cited_rules": ["CT-01", "CT-02"], "input_tokens": 120, "output_tokens": 30, "total_tokens": 150, "model": "gpt-5.4-mini", "response_id": "resp_1", "answer": "Booking is allowed — café ☕"}""",
+            """{"question": "E-01", "group": "easy", "family": "paris", "repeat": 2, "version": "3", "asked_at": "2026-11-30T11:52:03+00:00", "ok": true, "seconds": 12.3, "outcome": "checked", "tools": ["check_travel_policy"], "cited_rules": ["CT-01", "CT-02"], "input_tokens": 120, "output_tokens": 30, "total_tokens": 150, "model": "gpt-4.1-mini", "response_id": "resp_1", "answer": "Booking is allowed — café ☕"}""",
             PythonJson.Dumps(record, ensureAscii: false));
         Assert.Equal("[  3/24] E-01         checked                12.3s", QuestionRuns.Progress(3, 24, record));
     }

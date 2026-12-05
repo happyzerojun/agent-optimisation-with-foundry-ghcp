@@ -2,6 +2,8 @@
 
 The capability and model status below was last verified against current Microsoft documentation and a live learner-selected subscription in **East US 2 (`eastus2`)** on **October 6, 2026**. The toolchain and package versions were verified on **November 30, 2026**. Preview and rollout status can change; presenters must rerun preflight and verify the target tenant before recording or delivery.
 
+> This is a historical capability snapshot, not the current deployment allowlist. The repository currently deploys only `gpt-4o` and `gpt-4.1-mini`; Insights runs, Model Router, and fine-tuning are blocked for this subscription.
+
 | Capability | Status at verification | Use in this session |
 |---|---|---|
 | GitHub Copilot Agent mode | Generally available; Copilot license required | Demo 1 build workflow, Demo 2 engineering changes, Demo 3 optimizer orchestration. |

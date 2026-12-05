@@ -12,8 +12,10 @@ You need agents to meet cost and quality targets, but model choices and costs ke
 > **Storyline:** Contoso is a fictional company whose travel program needs an AI concierge that can keep meeting quality, policy, latency, and cost targets as models and requirements change. Contoso Travel, the company's in-house travel desk, is building that concierge on Microsoft Foundry. In this workshop, you follow the AI engineer's optimization journey in four acts:
 > - **Make it work** with GitHub Copilot, Foundry skills, and a Hosted Agent
 > - **Understand where it struggles** with traces and Insights in Foundry
-> - **Make it better** with a locked scorecard, Rubric Evaluator, Model Router, and fine-tuning
+> - **Make it better** with a locked scorecard, Rubric Evaluator, and Agent Optimizer (Model Router and fine-tuning comparisons are blocked)
 > - **Make it scale** with Agent Optimizer and fixed tools, climbing one measured step at a time, with a person deciding what goes live
+
+> **Subscription model limit:** this repository setup uses only `gpt-4o` and `gpt-4.1-mini`. Insights runs, Model Router, and fine-tuning are intentionally blocked because they require models or custom deployments outside that set; the runnable flow uses inspection, scoring, and instruction/tool optimization instead.
 
 ## 📋 Prerequisites
 
@@ -25,7 +27,6 @@ You need agents to meet cost and quality targets, but model choices and costs ke
 - [Azure Developer CLI (azd)](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd)
   - `azure.ai.agents` extension
   - `azure.ai.projects` extension
-  - `azure.ai.finetune` extension
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/): [free for personal use](https://docs.docker.com/subscription-billing/desktop-license/)
 - **Windows**: [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
 
@@ -86,7 +87,7 @@ By the end of this workshop, you will be able to:
 - [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) — Hosted Agent runtime, projects, models, evaluation, and optimization.
 - [Agent Optimizer](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview) — automated candidate generation and ranking.
 - [Rubric Evaluator](https://learn.microsoft.com/azure/foundry/concepts/evaluation-evaluators/rubric-evaluators) — versioned quality and policy evaluation contract.
-- [Model Router](https://learn.microsoft.com/azure/foundry/openai/concepts/model-router) — dynamic model selection behind one deployment.
+- [Model Router](https://learn.microsoft.com/azure/foundry/openai/concepts/model-router) — dynamic model selection behind one deployment (comparison blocked for this subscription).
 - [GitHub Copilot](https://docs.github.com/en/copilot) — coding-agent orchestration for the repeatable optimization workflow.
 - [Insights in Foundry](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights) — trace-driven findings and optimization evidence.
 - [Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/) — the .NET 11 concierge that runs as a [Foundry Hosted Agent](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents).

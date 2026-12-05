@@ -2,12 +2,14 @@
 
 > **Which script do I run next, and what will it change?** The scripts are numbered in the order you use them. Each step is a bash script and a PowerShell script that do the same thing. Each one prints its options with `--help` (bash) or `-Help` (PowerShell), tells you what to run next, and can be run again safely.
 
+> **Subscription model restriction:** setup deploys only `gpt-4o` and `gpt-4.1-mini`. Insights runs, Model Router, and fine-tuning are blocked before Azure access because they require a judge, router, or custom model outside that supported set. `05-insights --inspect` remains read-only. Preflight reports the restriction in its saved notes.
+
 ```text
 Make it work                01 validate -> 02 setup -> 03 check
-Understand where it struggles   04 run questions -> 05 insights
+Understand where it struggles   04 run questions -> 05 insights (blocked; inspect only)
 Make it better              06 scorecard -> 07 score v1
-                            08 model router (v2)   -> 07 score v2
-                            09 fine-tune (v2-alt)  -> 07 score v2-alt (optional)
+                            08 Model Router (blocked for this subscription)
+                            09 fine-tuning (blocked for this subscription)
 Make it scale               10 optimize -> 11 promote (v3)     -> 07 score v3
                             11 promote tools (v3-tools)        -> 07 score v3-tools
                             10 optimize again -> 11 promote (v4) -> 07 score v4 -> 07 compare
@@ -23,16 +25,16 @@ Run every script from the repository root: `./scripts/02-setup.sh` in zsh or bas
 | Step | bash | PowerShell | Changes in Azure | What it does |
 |---:|---|---|---|---|
 | 01 | [`01-validate.sh`](01-validate.sh) | [`01-validate.ps1`](01-validate.ps1) | Nothing | Checks the tools, the `azure.yaml`, `eval.yaml`, and `main.parameters.json` settings, the repository layout and naming rules, the question sets and fixtures, a Release build and the tests of `ContosoTravel.slnx`, a warning-free build of every .NET app, the syntax of every bash and PowerShell script, and `infra/main.bicep`. `--quick` (`-Quick`) skips the builds and tests, and `--skip-tools` (`-SkipTools`), for CI only, skips the Azure CLI, azd, extension, and PowerShell version checks. Setup runs it for you. |
-| 02 | [`02-setup.sh`](02-setup.sh) | [`02-setup.ps1`](02-setup.ps1) | Creates billable resources | Signs you in if needed, proposes your current subscription and `eastus2`, runs preflight, creates the azd environment `contoso-travel-NNNNNN`, and runs `azd up`: five model deployments, monitoring, the container registry, Hosted Agent v1, and the portal. Prints the Web URL and keeps a log in `.azure/<environment>/setup.log`. |
-| 03 | [`03-check.sh`](03-check.sh) | [`03-check.ps1`](03-check.ps1) | Nothing (reads only) | Checks the environment and resource-group names, the five model deployments, the agent's live version, the portal's health and latest revision, the portal identity's roles and registry, and the roles Agent Insights needs. Shows the trace counts of the last 24 hours, which never fail the check. |
+| 02 | [`02-setup.sh`](02-setup.sh) | [`02-setup.ps1`](02-setup.ps1) | Creates billable resources | Signs you in if needed, proposes your current subscription and `eastus2`, runs preflight, creates the azd environment `contoso-travel-NNNNNN`, and runs `azd up`: `gpt-4o` and `gpt-4.1-mini`, monitoring, the container registry, Hosted Agent v1, and the portal. Prints the Web URL and keeps a log in `.azure/<environment>/setup.log`. |
+| 03 | [`03-check.sh`](03-check.sh) | [`03-check.ps1`](03-check.ps1) | Nothing (reads only) | Checks the environment and resource-group names, the two supported model deployments, the agent's live version, the portal's health and latest revision, the portal identity's roles and registry. Shows the trace counts of the last 24 hours, which never fail the check. |
 | 04 | [`04-run-questions.sh`](04-run-questions.sh) | [`04-run-questions.ps1`](04-run-questions.ps1) | Billable model calls | Asks one version a whole question set (default: v1, exploring set, 3 times each) so its traces are ready to study. |
-| 05 | [`05-insights.sh`](05-insights.sh) | [`05-insights.ps1`](05-insights.ps1) | Billable analysis | Runs Agent Insights over recent traces with `insights-judge` and saves the findings. |
-| 06 | [`06-scorecard.sh`](06-scorecard.sh) | [`06-scorecard.ps1`](06-scorecard.ps1) | Uploads datasets, registers the scorecard; billable draft | Registers the locked scorecard, [`data/scorecard.json`](../data/scorecard.json), that step 07 grades every version with, then lets Rubric Evaluator draft one from v1's traces, the agent, the exploring questions, and the Insights findings, and compares the two. Reuses both if they exist. |
+| 05 | [`05-insights.sh`](05-insights.sh) | [`05-insights.ps1`](05-insights.ps1) | Run blocked; inspect reads only | Refuses to run Insights because its required judge model is not supported. `--inspect` only reads existing findings. |
+| 06 | [`06-scorecard.sh`](06-scorecard.sh) | [`06-scorecard.ps1`](06-scorecard.ps1) | Uploads datasets, registers the scorecard; billable draft | Registers the locked scorecard, [`data/scorecard.json`](../data/scorecard.json), that step 07 grades every version with, then lets Rubric Evaluator draft one from v1's traces, the agent, and the exploring questions. Insights findings are optional and unavailable in this subscription. Reuses both if they exist. |
 | 07 | [`07-score.sh`](07-score.sh) | [`07-score.ps1`](07-score.ps1) | Billable scoring in `run`; reads only in `compare` | Scores one version on the 24 testing questions with the locked scorecard, or prints the comparison tables: the versions, the climb against the best version so far with 95% intervals and cost per answer, and the scorecard dimensions, with a staircase chart. |
-| 08 | [`08-model-router.sh`](08-model-router.sh) | [`08-model-router.ps1`](08-model-router.ps1) | New agent version; quality mode also adds a model deployment | Builds v2: same instructions, Model Router picks the model (Balanced). Quality mode builds v2-quality on a Quality-mode router. |
-| 09 | [`09-fine-tune.sh`](09-fine-tune.sh) | [`09-fine-tune.ps1`](09-fine-tune.ps1) | Billable job, model deployment, new agent version | Builds a smaller model taught from a teacher's reviewed answers: v2-alt from v1 (default), or v3-student and v3-tools-student from v3 and v3-tools. |
+| 08 | [`08-model-router.sh`](08-model-router.sh) | [`08-model-router.ps1`](08-model-router.ps1) | Blocked before Azure access | Refuses to create a Model Router agent because Model Router is outside the supported model set. |
+| 09 | [`09-fine-tune.sh`](09-fine-tune.sh) | [`09-fine-tune.ps1`](09-fine-tune.ps1) | Blocked before Azure access | Refuses all fine-tuning phases because the result is a custom model deployment outside the supported model set. |
 | 10 | [`10-optimize.sh`](10-optimize.sh) | [`10-optimize.ps1`](10-optimize.ps1) | Billable optimizer job | Lets Agent Optimizer propose four instruction changes from the version you pick, using the 24 practice questions only. Run it again from the best version so far for a second round. |
-| 11 | [`11-promote.sh`](11-promote.sh) | [`11-promote.ps1`](11-promote.ps1) | New agent version; `go-live` switches the portal | Turns a reviewed candidate into v3 (or v4 after a second optimizer round), runs v3's instructions with toolset 2 (`tools`) or, optionally, on Model Router (`router`), or switches the portal to the version you choose (`go-live`). |
+| 11 | [`11-promote.sh`](11-promote.sh) | [`11-promote.ps1`](11-promote.ps1) | New agent version; `go-live` switches the portal | Turns a reviewed candidate into v3 (or v4 after a second optimizer round), runs v3's instructions with toolset 2 (`tools`), refuses the Model Router path (`router`), or switches the portal to the version you choose (`go-live`). |
 | 12 | [`12-teardown.sh`](12-teardown.sh) | [`12-teardown.ps1`](12-teardown.ps1) | Deletes the environment | Asks twice, then runs `azd down --force --purge` and checks any remaining resources; see [Teardown](#teardown). |
 
 Helpers you do not run directly:
@@ -107,18 +109,18 @@ Every change creates a new, unchangeable agent version. The scripts remember whi
 
 | Label | What changed | Built by | Model | Toolset |
 |---|---|---|---|---|
-| v1 | Starting point: the day-one instructions | 02 | `gpt-5.4` | 1 |
-| v2 | Model choice | 08 | `model-router` (Balanced routing) | v1's |
-| v2-quality | Model choice, Quality routing | 08, quality mode | `model-router-quality` (Quality routing, capacity 300) | v1's |
-| v2-alt | Smaller trained model | 09 | `contoso-student` (fine-tuned `gpt-4.1-mini`) | the teacher's |
+| v1 | Starting point: the day-one instructions | 02 | `gpt-4o` | 1 |
+| v2 | Model Router comparison (blocked) | 08 | Not available in this subscription | — |
+| v2-quality | Model Router Quality comparison (blocked) | 08, quality mode | Not available in this subscription | — |
+| v2-alt | Fine-tuned model comparison (blocked) | 09 | Not available in this subscription | — |
 | v3 | Instructions, proposed by the optimizer and reviewed by you | 11 `deploy` | The model of the version you optimized | that version's |
-| v3-router | v3's instructions on Model Router (optional) | 11 `router` | `model-router` (Balanced) | v3's |
-| v3-student | v3's instructions on a model fine-tuned from v3's answers (optional) | 09 with teacher v3 | `contoso-student-v3` (fine-tuned `gpt-4.1-mini`) | v3's |
+| v3-router | v3's instructions on Model Router (blocked) | 11 `router` | Not available in this subscription | v3's |
+| v3-student | v3's instructions on a fine-tuned model (blocked) | 09 with teacher v3 | Not available in this subscription | v3's |
 | v3-tools | v3's instructions and model with the fixed tools | 11 `tools` | The model of v3 | 2 |
-| v3-tools-student | v3-tools on a model fine-tuned from v3-tools' answers (optional) | 09 with teacher v3-tools | `contoso-student-v3-tools` (fine-tuned `gpt-4.1-mini`) | 2 |
+| v3-tools-student | v3-tools on a fine-tuned model (blocked) | 09 with teacher v3-tools | Not available in this subscription | 2 |
 | v4 | Instructions again, from a second optimizer round | 11 `deploy --label v4` | The model of the version you optimized | that version's |
 
-Every version changes one thing from the version it starts from. Only `go-live` (or the activate option of steps 08 and 09) changes what the portal uses.
+Every supported version changes one thing from the version it starts from. Only `go-live` changes what the portal uses; blocked steps cannot activate or deploy an unsupported model.
 
 ## Getting started
 

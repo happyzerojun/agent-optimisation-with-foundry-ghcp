@@ -7,7 +7,7 @@ Run read-only checks against the selected Contoso Travel session environment.
 
 Usage: ./scripts/03-check.sh [--verbose] [--environment contoso-travel-NNNNNN]
 
-Checks the environment and resource-group names, the five model deployments, the
+Checks the environment and resource-group names, the two supported model deployments, the
 Hosted Agent's live version, the portal's health and latest revision, the portal
 identity's roles and the registry it pulls from, and the roles Agent Insights
 needs. It also shows the Application Insights trace counts of the last 24 hours,

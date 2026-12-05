@@ -22,14 +22,17 @@ public sealed class AgentConfigurationLoaderTests : IDisposable
     [Fact]
     public void Parent_instruction_file_reuses_the_baseline_instructions()
     {
-        var baseline = LoadLocal(RepositoryConfigs, BaselineCandidate)!;
-        var router = LoadLocal(RepositoryConfigs, "model-router")!;
+        var baselineText = File.ReadAllText(Path.Combine(RepositoryConfigs, BaselineCandidate, "instructions.md"));
+        WriteCandidate(_folder, BaselineCandidate, "model: gpt-4o\n", baselineText);
+        WriteCandidate(_folder, "candidate", "model: gpt-4.1-mini\ninstruction_file: ../baseline/instructions.md\n", null);
+        var baseline = LoadLocal(_folder, BaselineCandidate)!;
+        var candidate = LoadLocal(_folder, "candidate")!;
 
-        Assert.Equal("gpt-5.4", baseline.Model);
-        Assert.Equal("model-router", router.Model);
-        Assert.Equal($"local:{Path.Combine(RepositoryConfigs, "model-router")}", router.Source);
-        Assert.Equal(baseline.Instructions, router.Instructions);
-        Assert.Equal(BaselineInstructionSha, ComputeInstructionSha(RepositoryConfigs, "model-router"));
+        Assert.Equal("gpt-4o", baseline.Model);
+        Assert.Equal("gpt-4.1-mini", candidate.Model);
+        Assert.Equal($"local:{Path.Combine(_folder, "candidate")}", candidate.Source);
+        Assert.Equal(baseline.Instructions, candidate.Instructions);
+        Assert.Equal(BaselineInstructionSha, ComputeInstructionSha(_folder, "candidate"));
     }
 
     [Fact]
@@ -52,7 +55,7 @@ public sealed class AgentConfigurationLoaderTests : IDisposable
             (ConfigVariable, """
                 {
                   "instructions": "Plan compliant trips.",
-                  "model": "gpt-5.4-mini",
+                  "model": "gpt-4.1-mini",
                   "temperature": 0.2,
                   "skills": [
                     {"name": "budget-checker", "description": "Checks nightly caps.", "body": "Compare each rate."},
@@ -61,13 +64,13 @@ public sealed class AgentConfigurationLoaderTests : IDisposable
                   "tools": [{"type": "function", "function": {"name": "search_hotels", "description": "Find hotels."}}]
                 }
                 """),
-            (CandidateVariable, "model-router"),
+            (CandidateVariable, "candidate"),
             (LocalDirectoryVariable, RepositoryConfigs));
 
         var configuration = (await LoadAsync(variables, cancellationToken: TestContext.Current.CancellationToken))!;
 
         Assert.Equal("env:OPTIMIZATION_CONFIG", configuration.Source);
-        Assert.Equal("gpt-5.4-mini", configuration.Model);
+        Assert.Equal("gpt-4.1-mini", configuration.Model);
         Assert.Equal(0.2, configuration.Temperature);
         Assert.Equal([new OptimizationSkill("budget-checker", "Checks nightly caps.", "Compare each rate.")], configuration.Skills);
         Assert.Single(configuration.ToolDefinitions);
@@ -80,26 +83,26 @@ public sealed class AgentConfigurationLoaderTests : IDisposable
     [Fact]
     public async Task Candidate_folder_is_selected_and_falls_back_to_the_baseline()
     {
-        WriteCandidate(_folder, BaselineCandidate, "name: contoso-travel\nmodel: gpt-5.4\n", "Baseline instructions.");
-        WriteCandidate(_folder, "cand_opt_mini", "model: gpt-5.4-mini\ninstruction_file: ../baseline/instructions.md\n", null);
+        WriteCandidate(_folder, BaselineCandidate, "name: contoso-travel\nmodel: gpt-4o\n", "Baseline instructions.");
+        WriteCandidate(_folder, "cand_opt_mini", "model: gpt-4.1-mini\ninstruction_file: ../baseline/instructions.md\n", null);
 
         var selected = await Load("cand_opt_mini");
         var missing = await Load("cand_opt_missing");
         var unset = await Load(null);
 
-        Assert.Equal(("gpt-5.4-mini", $"local:{Path.Combine(_folder, "cand_opt_mini")}", "cand_opt_mini"), (selected.Model, selected.Source, selected.CandidateId));
+        Assert.Equal(("gpt-4.1-mini", $"local:{Path.Combine(_folder, "cand_opt_mini")}", "cand_opt_mini"), (selected.Model, selected.Source, selected.CandidateId));
         Assert.Equal("Baseline instructions.", selected.Instructions);
-        Assert.Equal(("gpt-5.4", $"local:{Path.Combine(_folder, BaselineCandidate)}", "cand_opt_missing"), (missing.Model, missing.Source, missing.CandidateId));
-        Assert.Equal(("gpt-5.4", $"local:{Path.Combine(_folder, BaselineCandidate)}", null), (unset.Model, unset.Source, unset.CandidateId));
+        Assert.Equal(("gpt-4o", $"local:{Path.Combine(_folder, BaselineCandidate)}", "cand_opt_missing"), (missing.Model, missing.Source, missing.CandidateId));
+        Assert.Equal(("gpt-4o", $"local:{Path.Combine(_folder, BaselineCandidate)}", null), (unset.Model, unset.Source, unset.CandidateId));
 
         async Task<AgentConfiguration> Load(string? candidateId) =>
             (await LoadAsync(Variables((CandidateVariable, candidateId), (LocalDirectoryVariable, _folder)), cancellationToken: TestContext.Current.CancellationToken))!;
     }
 
     [Theory]
-    [InlineData(false, "model: gpt-5.4", "Plan trips.", "Set FOUNDRY_PROJECT_ENDPOINT or AZURE_AI_PROJECT_ENDPOINT.")]
+    [InlineData(false, "model: gpt-4o", "Plan trips.", "Set FOUNDRY_PROJECT_ENDPOINT or AZURE_AI_PROJECT_ENDPOINT.")]
     [InlineData(true, null, null, "No optimization configuration found. Expected .agent_configs/baseline/metadata.yaml or an applied candidate.")]
-    [InlineData(true, "model: gpt-5.4", " \n ", "The active optimization configuration has no instructions.")]
+    [InlineData(true, "model: gpt-4o", " \n ", "The active optimization configuration has no instructions.")]
     [InlineData(true, "name: contoso-travel", "Plan trips.", "The active config must specify a model deployment.")]
     public async Task Startup_errors_match_the_python_agent(bool endpoint, string? metadata, string? instructions, string message)
     {
@@ -126,13 +129,27 @@ public sealed class AgentConfigurationLoaderTests : IDisposable
             Variables(
                 ("FOUNDRY_PROJECT_ENDPOINT", ""),
                 ("AZURE_AI_PROJECT_ENDPOINT", "https://contoso.example/api/projects/travel"),
-                ("AZURE_AI_MODEL_DEPLOYMENT_NAME", "gpt-5.4-mini"),
+                ("AZURE_AI_MODEL_DEPLOYMENT_NAME", "gpt-4.1-mini"),
                 (LocalDirectoryVariable, _folder)),
             cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(
-            ("https://contoso.example/api/projects/travel", "gpt-5.4-mini", "Plan trips.", "local", Toolset.Original),
+            ("https://contoso.example/api/projects/travel", "gpt-4.1-mini", "Plan trips.", "local", Toolset.Original),
             (settings.ProjectEndpoint, settings.Model, settings.Instructions, settings.Version, settings.Toolset));
+    }
+
+    [Fact]
+    public async Task Settings_reject_models_outside_the_subscription_allowlist()
+    {
+        WriteCandidate(_folder, BaselineCandidate, "model: model-router\n", "Plan trips.");
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => AgentSettings.LoadAsync(
+            Variables(
+                ("FOUNDRY_PROJECT_ENDPOINT", "https://contoso.example/api/projects/travel"),
+                (LocalDirectoryVariable, _folder)),
+            cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.Equal("Model deployment 'model-router' is not supported. Use gpt-4o or gpt-4.1-mini.", error.Message);
     }
 
     [Theory]
@@ -141,7 +158,7 @@ public sealed class AgentConfigurationLoaderTests : IDisposable
     [InlineData("", Toolset.Original)]
     public async Task Toolset_comes_from_the_deployed_version(string value, Toolset expected)
     {
-        WriteCandidate(_folder, BaselineCandidate, "model: gpt-5.4\n", "Plan trips.");
+        WriteCandidate(_folder, BaselineCandidate, "model: gpt-4o\n", "Plan trips.");
 
         var settings = await AgentSettings.LoadAsync(
             Variables(
@@ -156,7 +173,7 @@ public sealed class AgentConfigurationLoaderTests : IDisposable
     [Fact]
     public async Task Unknown_toolset_stops_the_agent()
     {
-        WriteCandidate(_folder, BaselineCandidate, "model: gpt-5.4\n", "Plan trips.");
+        WriteCandidate(_folder, BaselineCandidate, "model: gpt-4o\n", "Plan trips.");
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => AgentSettings.LoadAsync(
             Variables(

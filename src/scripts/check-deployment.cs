@@ -13,7 +13,7 @@
 
 // Read-only checks of the selected session environment after `azd up`: the port of scripts/03-check.sh for the azd up
 // infrastructure. scripts/03-check and the postup hook run it. Checks, in this order (name and exit code in brackets):
-// resource-group and environment naming guards [environment, 2], the five model deployments [model-deployments, 9],
+// resource-group and environment naming guards [environment, 2], the two model deployments [model-deployments, 9],
 // the hosted agent's live version [agent, 10], the portal's /api/health and its schema [web-health, 3], the latest web
 // revision [web-revision, 12], the web identity's four roles by name at their scopes [web-identity, 4], the registry's
 // ARM-audience token policy and permissions mode [registry, 11], the Foundry project identity's Foundry User

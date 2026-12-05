@@ -60,6 +60,9 @@ case "$teacher_arg" in
   *) fail 2 "Teacher must be v1, v3, or v3-tools; got $teacher_arg." ;;
 esac
 
+printf 'Fine-tuning is disabled: it creates a custom model deployment outside the supported model list (gpt-4o and gpt-4.1-mini).\n' >&2
+exit 9
+
 use_environment "$environment_arg"
 
 state_dir="$state_root/fine-tune"

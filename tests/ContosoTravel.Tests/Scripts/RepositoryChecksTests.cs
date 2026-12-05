@@ -33,6 +33,7 @@ public sealed class RepositoryChecksTests : IDisposable
         Assert.Empty(RepositoryChecks.Configuration(RepositoryPaths.FindRoot()));
 
         var manifest = CopyConfiguration()
+            .Replace("remoteBuild: false", "remoteBuild: true", StringComparison.Ordinal)
             .Replace("context: ../../..\n            remoteBuild: true", "context: ../../..\n            remoteBuild: false", StringComparison.Ordinal)
             .Replace(
                 "\nhooks:\n",

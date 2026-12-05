@@ -6,6 +6,8 @@ Run the commands from the repository root. Where bash and PowerShell differ, bot
 
 As the workshop evolves, record reproducible failures and verified fixes here. Include the symptom, root cause, validation evidence, and automation that prevents recurrence. Do not record credentials, connection strings, access tokens, or sensitive trace content.
 
+> **Current subscription restriction:** the active setup supports only `gpt-4o` and `gpt-4.1-mini`. Older entries below may describe historical model deployments and steps that are now blocked (Insights runs, Model Router, and fine-tuning); do not apply those deployment instructions to the current setup.
+
 **Tools and shells**
 
 - [A PowerShell script stops with a #requires error](#a-powershell-script-stops-with-a-requires-error)

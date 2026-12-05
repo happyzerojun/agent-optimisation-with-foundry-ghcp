@@ -5,7 +5,7 @@ namespace ContosoTravel.Tests.Web;
 
 public class AgentRuntimeResolverTests
 {
-    private static readonly RuntimeDefaults Defaults = new("contoso-travel", "gpt-5.4", "baseline", "unknown");
+    private static readonly RuntimeDefaults Defaults = new("contoso-travel", "gpt-4o", "baseline", "unknown");
 
     // Ported from test_active_agent_details_resolves_latest_selector in src/web/tests/test_web.py.
     [Fact]
@@ -43,10 +43,10 @@ public class AgentRuntimeResolverTests
             new AgentRecordInfo("enabled", "4", [new TrafficRule("3", 100)]),
             new AgentVersionInfo(
                 "active",
-                new Dictionary<string, string> { ["model"] = "gpt-5.4-mini", ["instruction_sha"] = "" },
+                new Dictionary<string, string> { ["model"] = "gpt-4.1-mini", ["instruction_sha"] = "" },
                 new Dictionary<string, string>
                 {
-                    ["AZURE_AI_MODEL_DEPLOYMENT_NAME"] = "model-router",
+                    ["AZURE_AI_MODEL_DEPLOYMENT_NAME"] = "gpt-4.1-mini",
                     ["CONTOSO_CONFIGURATION"] = "cand_opt_local-mini",
                     ["CONTOSO_INSTRUCTION_SHA"] = "",
                 }));
@@ -54,14 +54,14 @@ public class AgentRuntimeResolverTests
         var runtime = await AgentRuntimeResolver.ResolveAsync(catalog, Defaults, TestContext.Current.CancellationToken);
 
         // Empty values fall through to the portal's settings.
-        Assert.Equal(new AgentRuntime("contoso-travel", "enabled", "3", "4", "active", "gpt-5.4-mini", "cand_opt_local-mini", "unknown"), runtime);
+        Assert.Equal(new AgentRuntime("contoso-travel", "enabled", "3", "4", "active", "gpt-4.1-mini", "cand_opt_local-mini", "unknown"), runtime);
         Assert.Equal(["contoso-travel:3"], catalog.VersionRequests);
     }
 }
 
 public class AgentRuntimeServiceTests
 {
-    private static readonly RuntimeDefaults Defaults = new("contoso-travel", "gpt-5.4", "baseline", "unknown");
+    private static readonly RuntimeDefaults Defaults = new("contoso-travel", "gpt-4o", "baseline", "unknown");
 
     [Fact]
     public async Task GetAsync_ReusesALookupUntilItExpiresOrIsRefreshed()

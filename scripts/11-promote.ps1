@@ -60,6 +60,10 @@ if (-not $Phase) {
     Write-Host $usage
     exit 0
 }
+if ($Phase -ceq 'router') {
+    [Console]::Error.WriteLine('Model Router is disabled: it is not one of the supported models (gpt-4o and gpt-4.1-mini).')
+    exit 9
+}
 
 . (Join-Path $PSScriptRoot '_common.ps1')
 try {

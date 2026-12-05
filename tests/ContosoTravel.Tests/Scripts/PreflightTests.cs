@@ -10,45 +10,38 @@ public class PreflightTests
     private static readonly PreflightTarget Target = new("sub-id", "sub-name", "principal-id", "eastus2", DateTimeOffset.UnixEpoch);
 
     [Fact]
-    public void Report_NeedsCatalogVersionSkuAndQuota_AndKeepsTheFineTuneCheckOptional()
+    public void Report_NeedsCatalogVersionSkuAndQuota_AndExplainsDisabledStages()
     {
         JsonObject[] catalog =
         [
-            Model("gpt-5.4", "2026-03-05", ["GlobalStandard"]),
-            Model("gpt-5.4-mini", "2026-03-17", ["GlobalStandard", "Standard"]),
-            Model("gpt-5.4-mini", "2026-03-17", ["Standard"], lifecycle: "Deprecated"),
-            Model("gpt-4.1-mini", "2025-04-14", ["Standard"], capabilities: new JsonObject { ["globalFineTune"] = "false" }),
-            Model("gpt-5.6-sol", "2026-07-09", ["GlobalStandard"], lifecycle: "Preview"),
-            Model("model-router", "2025-05-19", ["GlobalStandard"]),
+            Model("gpt-4o", "2024-11-20", ["GlobalStandard"]),
+            Model("gpt-4.1-mini", "2025-04-14", ["Standard"]),
         ];
         JsonObject[] usages =
         [
-            Usage("OpenAI.GlobalStandard.gpt-5.4", current: 1, limit: 300),
-            Usage("OpenAI.GlobalStandard.gpt-5.4-mini", current: 0, limit: 300),
+            Usage("OpenAI.GlobalStandard.gpt-4o", current: 1, limit: 300),
             Usage("OpenAI.GlobalStandard.gpt4.1-mini", current: 0, limit: 1000),
-            Usage("OpenAI.GlobalStandard.ModelRouter", current: 0, limit: 300),
-            Usage("OpenAI.GlobalStandard.gpt-5.6-sol", current: 0, limit: 500),
-            Usage("OpenAI.GlobalStandard.gpt4.1-mini-finetune", current: 0, limit: 50),
         ];
 
         var report = Preflight.Report(Target, catalog, usages);
 
         Assert.False(report["core_ready"]!.GetValue<bool>());
-        Assert.Equal(["gpt-5.4", "gpt-4.1-mini", "model-router"], Strings(report["missing_core_models"]));
-        Assert.Equal(["GlobalStandard", "Standard"], Strings(report["core_models"]!["gpt-5.4-mini"]!["catalog"]!["skus"]));
-        Assert.True(report["core_models"]!["insights-judge"]!["available"]!.GetValue<bool>());
-        Assert.False(report["advanced_models"]!["gpt-4.1-mini-fine-tuning"]!["available"]!.GetValue<bool>());
-        Assert.Equal(
-            ["gpt-5.4 has insufficient remaining quota", "insights-judge 2026-07-09 lifecycle is Preview"],
-            Strings(report["warnings"]));
+        Assert.Equal(["gpt-4o", "gpt-4.1-mini"], Strings(report["missing_core_models"]));
+        Assert.Equal(["GlobalStandard"], Strings(report["core_models"]!["gpt-4o"]!["catalog"]!["skus"]));
+        Assert.Empty(report["advanced_models"]!.AsObject());
+        Assert.Equal(["gpt-4o has insufficient remaining quota"], Strings(report["warnings"]));
         Assert.Equal(
             [
-                "gpt-5.4: quota OpenAI.GlobalStandard.gpt-5.4 has 299 left in eastus2; it needs 300.",
+                "gpt-4o: quota OpenAI.GlobalStandard.gpt-4o has 299 left in eastus2; it needs 300.",
                 "gpt-4.1-mini: gpt-4.1-mini 2025-04-14 has no GlobalStandard SKU in eastus2.",
-                "model-router: model-router 2025-11-18 is not in the eastus2 model catalog.",
             ],
             Preflight.Problems(report));
-        Assert.Equal(["gpt-4.1-mini-fine-tuning: gpt-4.1-mini 2025-04-14 has no GlobalStandard SKU in eastus2."], Preflight.Problems(report, "advanced_models"));
+        Assert.Contains(
+            "Insights and Model Router are disabled because they require models beyond gpt-4o and gpt-4.1-mini.",
+            Strings(report["notes"]));
+        Assert.Contains(
+            "Fine-tuning is disabled because it creates a custom model deployment outside the supported model list.",
+            Strings(report["notes"]));
         var redacted = Preflight.Redact(report);
         Assert.Equal("<redacted>", redacted["subscription_id"]!.GetValue<string>());
         Assert.Equal("<redacted>", redacted["principal_id"]!.GetValue<string>());
@@ -84,7 +77,9 @@ public class PreflightTests
         var manifest = (JsonObject)PyYaml.Load(File.ReadAllText(Path.Combine(RepositoryPaths.FindRoot(), "azure.yaml")))!;
         var local = new JsonObject { ["services"] = new JsonObject { ["web"] = new JsonObject { ["docker"] = new JsonObject { ["remoteBuild"] = false } } } };
 
-        Assert.True(Preflight.BuildsRemotely(manifest));
+        var remote = new JsonObject { ["services"] = new JsonObject { ["web"] = new JsonObject { ["docker"] = new JsonObject { ["remoteBuild"] = true } } } };
+        Assert.True(Preflight.BuildsRemotely(remote));
+        Assert.False(Preflight.BuildsRemotely(manifest));
         Assert.False(Preflight.BuildsRemotely(local));
         Assert.Null(Preflight.ImageBuildProblem(paid, buildsRemotely: true));
         Assert.Null(Preflight.ImageBuildProblem(credits, buildsRemotely: false));

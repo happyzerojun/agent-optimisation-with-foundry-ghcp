@@ -74,12 +74,12 @@ public sealed class ClimbTests
     [Fact]
     public void Attempt_averages_rounds_per_question_and_prices_the_answers()
     {
-        var prices = new ModelPrices("USD", 1_000_000, new Dictionary<string, (double, double, double)> { ["gpt-5.4"] = (2.5, 0.25, 15) });
+        var prices = new ModelPrices("USD", 1_000_000, new Dictionary<string, (double, double, double)> { ["gpt-4o"] = (2.5, 1.25, 10) });
         JsonObject[] items =
         [
-            Item("T-01", 0.6, 4, "gpt-5.4", prompt: 8000, cached: 7000, completion: 400),
-            Item("T-01", 0.8, 5, "gpt-5.4", prompt: 8000, cached: 7000, completion: 400),
-            Item("T-02", 0.5, 3, "model-router", prompt: 1000, cached: 0, completion: 100),
+            Item("T-01", 0.6, 4, "gpt-4o", prompt: 8000, cached: 7000, completion: 400),
+            Item("T-01", 0.8, 5, "gpt-4o", prompt: 8000, cached: 7000, completion: 400),
+            Item("T-02", 0.5, 3, "gpt-4.1-mini", prompt: 1000, cached: 0, completion: 100),
             JsonNode.Parse("""{"datasource_item": {"name": "T-03"}, "results": [], "sample": {}}""")!.AsObject(),
         ];
 
@@ -91,8 +91,8 @@ public sealed class ClimbTests
         Assert.Equal(0.6, (attempt with { AnswerMean = null }).Mean!.Value, 10);
         Assert.False(attempt.Questions.ContainsKey("T-03"));
         Assert.Equal(4.5, attempt.Dimensions["policy_decision"]["T-01"], 10);
-        Assert.Equal((1000 * 2.5 + 7000 * 0.25 + 400 * 15) / 1_000_000, attempt.CostPerAnswer!.Value, 12);
-        Assert.Null(prices.CostOf(JsonNode.Parse("""{"model": "model-router", "usage": {"prompt_tokens": 1, "completion_tokens": 1}}""")!.AsObject()));
+        Assert.Equal((1000 * 2.5 + 7000 * 1.25 + 400 * 10) / 1_000_000, attempt.CostPerAnswer!.Value, 12);
+        Assert.Null(prices.CostOf(JsonNode.Parse("""{"model": "untracked-deployment", "usage": {"prompt_tokens": 1, "completion_tokens": 1}}""")!.AsObject()));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class ClimbTests
         var prices = ModelPrices.Load(RepositoryPaths.FindRoot());
 
         Assert.Equal("USD", prices.Currency);
-        Assert.True(prices.Deployments.ContainsKey("gpt-5.4"));
+        Assert.True(prices.Deployments.ContainsKey("gpt-4o"));
     }
 
     [Fact]

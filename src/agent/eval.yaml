@@ -3,7 +3,7 @@ agent:
   name: contoso-travel
   kind: hosted
   version: '1'
-  model: gpt-5.4
+  model: gpt-4o
   config: .agent_configs/baseline/metadata.yaml
 dataset:
   local_uri: ../../data/questions/testing.jsonl
@@ -13,8 +13,8 @@ evaluators:
   - name: contoso-travel-scorecard
     version: '1'
 options:
-  eval_model: gpt-5.4-mini
-  optimization_model: gpt-5.4
+  eval_model: gpt-4.1-mini
+  optimization_model: gpt-4o
   max_candidates: 4
   pass_threshold: 0.7
   max_samples: 24

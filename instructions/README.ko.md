@@ -33,12 +33,12 @@ instructions/README.ko.md를 "시작하기 전에" 섹션부터 한 단계씩 �
 
 | 기능 | 막 | 하는 일 | 확인하는 곳 |
 |---|---|---|---|
-| 🔍 **Insights** | 2 | 많은 트레이스를 읽고, 반복되는 문제를 묶어 쉬운 말로 발견 사항을 정리합니다. | Foundry → contoso-travel → **Insights** |
+| 🔍 **Insights** | 2 | 많은 트레이스를 읽고, 반복되는 문제를 묶어 쉬운 말로 발견 사항을 정리합니다. 실행은 차단되며 기존 결과 조회만 가능합니다. | `05-insights --inspect` |
 | 📏 **Rubric Evaluator** | 3 | 모든 버전을 같은 스코어카드로 채점합니다. v1의 트레이스와 Insights 발견 사항으로 스코어카드 초안도 만들어, 스코어카드가 어디에서 비롯되는지 보여 줍니다. | Foundry → **Evaluations** |
-| 🔀 **Model Router** | 3 | 요청마다 적합한 모델을 고르는 단일 배포입니다. 이것이 v2입니다. | Foundry → **Models** → `model-router` |
+| 🔀 **Model Router** | 3 | 이 구독에서 사용할 수 없는 라우팅 비교입니다. | Azure 접근 전 차단 |
 | ⚙️ **Agent Optimizer** | 4 | 한 라운드에 지침(instructions) 변경안 네 가지를 제안하고, 연습 질문 24개로 시험합니다. 검토와 결정은 여러분이 합니다. | Foundry → contoso-travel → **Optimize** |
 
-네 기능은 앞 기능의 결과를 바탕으로 차례로 이어집니다. **Insights**는 *무엇이* 잘못되는지 알려 주고, **Rubric Evaluator**는 이를 *측정하는 방법*으로 바꾸며, **Model Router**는 처음으로 측정하는 변경이고, **Agent Optimizer**는 더 많은 변경을 시도하는 일을 자동화합니다. 파인튜닝(v2-alt)은 주인공이 아니라 보조 비교입니다.
+사용 가능한 단계에서는 **트레이스**가 *무엇이* 잘못되는지 보여 주고, **Rubric Evaluator**는 이를 *측정하는 방법*으로 바꾸며, **Agent Optimizer**는 지원 모델을 유지하면서 지침 변경을 시도합니다. Insights 실행, Model Router, 파인튜닝 비교는 이 구독에서 차단됩니다.
 
 ---
 
@@ -56,7 +56,7 @@ Contoso에는 여행 컨시어지 하나와, 성공의 기준을 정하는 세 �
 |---|---|---|
 | **1. 작동하게 만들기** | 출시할 수 있습니까? | 강력한 모델 하나로 컨시어지를 빌드하고 배포합니다. 이것이 **v1**입니다. |
 | **2. 어디서 어려움을 겪는지 이해하기** | 어디서, 왜 잘못됩니까? | v1에게 질문을 많이 하고, 트레이스를 읽고, 🔍 **Insights**가 패턴을 찾아내게 합니다. |
-| **3. 더 낫게 만들기** | 변경이 실제로 더 낫습니까? | 📏 **Rubric Evaluator** 스코어카드로 v1을 채점하고, 앞에서 알아낸 내용으로 Rubric Evaluator가 스코어카드 초안을 만드는 과정을 본 다음, 한 번에 하나씩 변경을 시도하고(🔀 **Model Router**, 원하면 파인튜닝한 모델도) 각 변경을 같은 방식으로 채점합니다. |
+| **3. 더 낫게 만들기** | 변경이 실제로 더 낫습니까? | 📏 **Rubric Evaluator** 스코어카드로 v1을 채점하고, 앞에서 알아낸 내용으로 Rubric Evaluator가 스코어카드 초안을 만드는 과정을 본 다음, **Agent Optimizer**로 검토 가능한 지침 변경안을 제안합니다. Model Router와 파인튜닝 비교는 이 구독에서 차단됩니다. |
 | **4. 확장할 수 있게 만들기** | 모든 것을 손으로 하지 않고도 계속 개선할 수 있습니까? | ⚙️ **Agent Optimizer**가 더 나은 지침을 제안하게 하고, 트레이스가 가리킨 도구를 고친 다음, 다시 오릅니다. 모든 단계를 여러분이 검토하고 다시 테스트한 뒤, 무엇을 라이브로 전환할지 결정합니다. |
 
 네 막은 모두 단순한 루프를 바탕으로 합니다. **살펴보기 → 이해하기 → 측정하기 → 한 가지 바꾸기 → 다시 테스트하기 → 결정하기 → 반복하기.**
@@ -77,7 +77,7 @@ Contoso에는 여행 컨시어지 하나와, 성공의 기준을 정하는 세 �
 
 | 시도 | 바꾸는 한 가지 | 막 |
 |---|---|---|
-| **v2** | 모델: Model Router가 요청마다 모델을 고릅니다 | 3 |
+| **v2** | Model Router 비교 (이 구독에서는 차단됨) | — |
 | **v3** | 지침: 여러분이 검토한 Agent Optimizer의 후보 | 4 |
 | **v3-tools** | 도구: 툴셋(toolset) 2가 트레이스에서 부족하다고 드러난 부분을 고칩니다 | 4 |
 | **v4** | 다시 지침: 옵티마이저의 두 번째 라운드 | 4 |
@@ -124,16 +124,18 @@ Contoso에는 여행 컨시어지 하나와, 성공의 기준을 정하는 세 �
 | **툴셋** | 버전이 어느 세대의 도구로 실행되는지를 나타내며, 배포할 때 정해집니다. **툴셋 1**은 v1이 처음 사용하는 원래 도구입니다. **툴셋 2**는 트레이스에서 부족하다고 드러난 부분을 채웁니다. 모든 가격에 통화를 표시하고, 장소가 픽스처(fixture)에 없으면 그렇다고 분명히 답하고, 연결편을 확인하고, 여정과 예약에 여행 기간을 담습니다. |
 | **Insights** | 많은 트레이스를 읽고, 반복되는 문제를 묶어 쉬운 말로 발견 사항을 정리하는 Foundry 기능입니다. |
 | **스코어카드** | 이 워크숍에서 **Rubric Evaluator**를 부르는 이름입니다. 가중치가 있는 평가 항목(예: "올바른 정책 결정", "숫자가 맞음")으로 이루어진 체크리스트로, 모든 답변을 채점하는 데 씁니다. **고정 스코어카드**인 [`data/scorecard.json`](../data/scorecard.json)은 모든 환경에서 동일하며, 모든 버전을 채점합니다. 3막에서는 비교할 수 있도록 Foundry가 v1의 트레이스로 스코어카드 초안도 만듭니다. |
-| **심사 모델** | Rubric Evaluator가 각 답변에 스코어카드를 적용할 때 사용하는 모델(`gpt-5.4-mini`)입니다. |
+| **심사 모델** | Rubric Evaluator가 각 답변에 스코어카드를 적용할 때 사용하는 모델(`gpt-4.1-mini`)입니다. |
 | **Best so far** | 지금까지의 최고 버전으로, 새로운 시도는 모두 이 버전과 비교합니다. 정책 결정을 하나도 놓치지 않으면서 마지막으로 확실히 올라간 버전이며, 처음에는 v1입니다. |
 | **95% 구간** | 두 버전의 실제 차이가 들어 있을 가능성이 높은 범위로, 두 버전이 같은 테스트 질문 24개에서 받은 점수로 계산합니다. 범위 전체가 0보다 클 때만 그 걸음을 상승으로 봅니다. |
-| **Model Router** | 요청마다 적합한 모델을 고르는 단일 배포입니다. |
-| **파인튜닝** | 더 나은 버전인 **교사 모델**(teacher)이 낸 답변을 검토한 뒤 보여 주어, 더 작고 저렴한 모델인 **학생 모델**(student)을 가르치는 일입니다. |
+| **Model Router** | 요청마다 적합한 모델을 고르는 단일 배포입니다. 이 구독에서는 사용할 수 없습니다. |
+| **파인튜닝** | 검토된 답변으로 더 작은 모델을 학습시키는 기능입니다. 이 구독에서는 사용할 수 없습니다. |
 | **Agent Optimizer** | 여러 지침 변경을 시도하고, 각 변경이 연습 질문에서 어떤 결과를 냈는지 보고하는 Foundry 기능입니다. |
 
 ---
 
 ## 세 가지 질문 세트
+
+> **현재 구독의 모델 제한:** 배포 및 채점에는 `gpt-4o`와 `gpt-4.1-mini`만 사용합니다. 이외의 심사 모델이 필요한 Insights 실행, Model Router, 사용자 지정 배포를 만드는 파인튜닝은 이유를 출력하고 Azure에 접근하기 전에 중단됩니다. 기존 Insights 결과 조회(`05-insights --inspect`)만 읽기 전용으로 허용됩니다.
 
 시험 문제로 공부하면 성적은 아무 의미가 없습니다. 그래서 질문을 용도별로 나누었고, 세트끼리 겹치지 않습니다. 자세한 내용은 [`data/README.md`](../data/README.md)에 있습니다.
 
@@ -149,15 +151,15 @@ Contoso에는 여행 컨시어지 하나와, 성공의 기준을 정하는 세 �
 
 | 레이블 | v1에서 바뀐 점 | 모델 | 만드는 명령 |
 |---|---|---|---|
-| **v1** | 없음. 툴셋 1에 첫날 지침을 갖춘 출발점 | `gpt-5.4` | `02-setup` |
-| **v2** | 모델: Model Router가 요청마다 모델을 고름(Balanced 라우팅) | `model-router` | `08-model-router` |
-| **v2-quality** | 모델: Quality 라우팅 모드의 Model Router | `model-router-quality` | `08-model-router`, quality 모드 |
-| **v2-alt** | 모델: v1의 가장 좋은 답변으로 학습시킨 더 작은 모델 | `contoso-student` | `09-fine-tune` |
+| **v1** | 없음. 툴셋 1에 첫날 지침을 갖춘 출발점 | `gpt-4o` | `02-setup` |
+| **v2** | Model Router 비교 (이 구독에서는 차단됨) | 사용할 수 없음 | `08-model-router` |
+| **v2-quality** | Quality 라우팅 비교 (이 구독에서는 차단됨) | 사용할 수 없음 | `08-model-router`, quality 모드 |
+| **v2-alt** | 파인튜닝 모델 비교 (이 구독에서는 차단됨) | 사용할 수 없음 | `09-fine-tune` |
 | **v3** | 지침: Agent Optimizer가 제안하고 여러분이 검토한 지침 | 최적화한 버전과 같음 | `11-promote deploy` |
-| **v3-router**(선택) | Model Router에서 실행하는 v3의 지침: v3에서 한 가지만 바꿈 | `model-router` | `11-promote router` |
-| **v3-student**(선택) | v3의 답변으로 파인튜닝한 작은 모델에서 실행하는 v3의 지침: v3에서 한 가지만 바꿈 | `contoso-student-v3` | `09-fine-tune`, 교사 모델 v3 |
+| **v3-router**(차단됨) | Model Router에서 실행하는 v3의 지침 | 사용할 수 없음 | `11-promote router` |
+| **v3-student**(차단됨) | 파인튜닝 모델에서 실행하는 v3의 지침 | 사용할 수 없음 | `09-fine-tune`, 교사 모델 v3 |
 | **v3-tools** | 수정한 도구인 툴셋 2에서 실행하는 v3의 지침과 모델: v3에서 한 가지만 바꿈 | v3과 같음 | `11-promote tools` |
-| **v3-tools-student**(선택) | v3-tools의 답변으로 파인튜닝한 작은 모델에서 실행하는 v3-tools: v3-tools에서 한 가지만 바꿈 | `contoso-student-v3-tools` | `09-fine-tune`, 교사 모델 v3-tools |
+| **v3-tools-student**(차단됨) | 파인튜닝 모델에서 실행하는 v3-tools | 사용할 수 없음 | `09-fine-tune`, 교사 모델 v3-tools |
 | **v4** | 다시 지침: 지금까지의 최고 버전에서 시작한 옵티마이저의 두 번째 라운드로, 여러분이 검토함 | 최적화한 버전과 같음 | `11-promote deploy --label v4` |
 
 모든 버전은 출발한 버전에서 **한 가지**만 바꾸므로, 무엇 때문에 차이가 생겼는지 알 수 있습니다. 포털은 **여러분**이 전환하기 전까지 계속 v1을 사용합니다. [`src/agent/.agent_configs/reference/`](../src/agent/.agent_configs/reference/)에는 v1의 트레이스를 바탕으로 직접 작성한 지침이 들어 있습니다. 이 지침은 클라이밍에 포함되지 않지만, 옵티마이저 후보를 검토할 때 좋은 기준이 됩니다.
@@ -169,15 +171,14 @@ Foundry 안의 세 가지 요소를 떠올려 보면 이해하기 쉽습니다.
 ```text
 contoso-travel (에이전트)
  ├─ 엔드포인트 ── 변하지 않는 URL 하나. "활성 버전" 설정이 응답할 버전을 결정함
- ├─ 버전 1  (v1, gpt-5.4)
- ├─ 버전 2  (v2, model-router)
+ ├─ 버전 1  (v1, gpt-4o)
  └─ 버전 3… (배포할 때마다 하나씩 추가되며, 덮어쓰지 않음)
 ```
 
 - **배포하면 새 엔드포인트가 아니라 새 버전이 추가됩니다.** 각 버전은 변경할 수 없는 스냅샷(모델, 지침, 구성)입니다. 모든 버전은 같은 에이전트 아래에 있으며, 삭제하기 전까지 클라우드에 남아 있습니다.
 - **버전 번호는 레이블이 아닙니다.** Foundry는 배포 순서대로 버전에 번호를 매깁니다(1, 2, 3, …). 레이블은 무엇이 바뀌었는지를 나타냅니다. v3보다 v2-quality를 먼저 만들면 Foundry는 v2-quality를 "버전 3"이라고 부릅니다. 스크립트는 항상 레이블을 사용합니다.
 - **엔드포인트는 변하지 않는 URL 하나입니다.** 에이전트가 생긴 순간부터 라이브 상태이며, 버전을 추가해도 바뀌지 않습니다. 엔드포인트의 **활성 버전**(active version) 설정은 모든 기본 트래픽을 한 버전으로 보냅니다. Foundry는 버전 간에 트래픽을 나누지 않습니다.
-- **라이브로 전환한다는 것은 활성 버전을 바꾼다는 뜻입니다.** `11-promote go-live`(또는 `08-model-router`와 `09-fine-tune`의 activate 옵션)는 엔드포인트가 해당 버전을 가리키게 합니다. 포털을 비롯해 버전을 지정하지 않고 엔드포인트를 호출하는 모든 앱이 그 버전을 따릅니다. Foundry의 **Details → Active version**에서도 같은 작업을 할 수 있습니다. Foundry의 기본 설정은 **Always use latest**이므로, 셋업 직후에는 새로 배포하면 바로 라이브로 전환됩니다. `08-model-router`, `09-fine-tune`, `11-promote`는 포털을 원래 라이브였던 버전으로 되돌리고 그 버전에 고정하므로, 그 뒤로는 새 배포가 실수로 라이브로 전환되는 일이 없습니다. 포털에는 레이블이 아니라 Foundry의 버전 번호가 표시됩니다. 예를 들어 v3이 네 번째로 배포된 버전이라면, `go-live --label v3` 이후 포털에 **Active version v4**가 표시될 수 있습니다(번호는 `azd env get-value CONTOSO_VERSION_V3` 명령으로 출력할 수 있습니다).
+- **라이브로 전환한다는 것은 활성 버전을 바꾼다는 뜻입니다.** `11-promote go-live`는 엔드포인트가 해당 버전을 가리키게 합니다. Insights/Model Router/파인튜닝 제한 단계는 배포하거나 활성화하지 않습니다. Foundry의 **Details → Active version**에서도 같은 작업을 할 수 있습니다. 포털에는 레이블이 아니라 Foundry의 버전 번호가 표시됩니다.
 - **다른 버전도 코드에서 계속 호출할 수 있습니다.** 활성 상태의 버전이라면 어느 것이든, 포털이 사용하는 버전을 바꾸지 않고 번호로 직접 호출할 수 있습니다. 이 워크숍의 모든 스크립트가 이렇게 동작합니다. 질문과 스모크 테스트는 `azd ai agent invoke --version N`을 호출하고, 채점은 각 Foundry 평가에서 버전을 지정하므로, 포털이 계속 v1을 제공하는 동안 v2를 테스트할 수 있습니다.
 - **되돌리면 즉시 반영됩니다.** 아무것도 다시 빌드하지 않고 활성 버전 설정만 바뀝니다. 전환한 뒤에는 포털에서 새 대화를 시작합니다.
 
@@ -186,14 +187,14 @@ contoso-travel (에이전트)
 ## 시작하기 전에
 
 - 결제가 설정된 Azure 구독, 그리고 리소스를 만들고 역할을 할당할 수 있는 권한(예: 구독의 Owner 역할)
-- 셋업이 배포하는 모델 다섯 개에 필요한 **East US 2** 지역 할당량. 셋업은 무언가를 만들기 전에 할당량을 확인합니다. 자세한 내용은 [`infra/README.md`](../infra/README.md#models-and-capacity)에 있습니다. 할당량은 다른 팀과 공유하는 경우가 많으므로 실행 직전에 확인합니다. 가장 빠듯한 것은 대개 Insights 심사 모델용 `gpt-5.6-sol`이며, 500이 필요합니다.
+- 셋업이 배포하는 `gpt-4o`와 `gpt-4.1-mini`에 필요한 **East US 2** 지역 할당량. 셋업은 무언가를 만들기 전에 할당량을 확인합니다. 자세한 내용은 [`infra/README.md`](../infra/README.md#models-and-capacity)에 있습니다.
 - 4막에서 사용할 Agent Optimizer. 일반 공급(GA) 상태이므로 미리 보기 등록이 필요하지 않습니다.
 - 다음 중 한 곳에서 열어 둔 이 리포지토리:
   - **GitHub Codespaces 또는 Dev Container**(`.devcontainer/`). 아래의 모든 도구가 들어 있습니다. 컨테이너가 만들어지면 azd 확장을 설치하거나 업데이트하고, .NET 솔루션을 복원하고, 빠른 로컬 검사를 실행합니다.
   - 다음을 갖춘 **본인 컴퓨터**:
     - [`global.json`](../global.json)이 요구하는 .NET SDK: 11.0.100 또는 그 이후의 11.0 기능 밴드
     - Azure CLI 2.93.0 이상
-    - Azure Developer CLI (azd) 1.40.0 이상, 그리고 [`azure.yaml`](../azure.yaml)의 `requiredVersions` 아래에 나열된 확장인 `azure.ai.agents`, `azure.ai.projects`, `azure.ai.finetune`. 각 확장은 `azd extension install <id>`로 설치합니다.
+    - Azure Developer CLI (azd) 1.40.0 이상, 그리고 [`azure.yaml`](../azure.yaml)의 `requiredVersions` 아래에 나열된 확장인 `azure.ai.agents`, `azure.ai.projects`. 각 확장은 `azd extension install <id>`로 설치합니다.
     - Git, 그리고 bash 3.2 이상(macOS, Linux, WSL) 또는 Windows에서는 PowerShell 7.6 이상. PowerShell 설치 방법은 [`scripts/README.md`](../scripts/README.md#shells)에 있습니다.
 
   두 이미지는 모두 ACR Tasks를 사용해 Azure Container Registry에서 빌드되므로, 보통은 Docker가 필요하지 않습니다. 무료 크레딧으로 운영되는 구독에서는 ACR Tasks를 실행할 수 없습니다. 이런 구독에서는 셋업의 사전 검사(preflight)가 아무것도 만들기 전에 멈추고, [`azure.yaml`](../azure.yaml)에서 두 서비스 모두 `remoteBuild: false`로 설정하라고 안내합니다. 그러면 azd가 Docker로 이미지를 로컬에서 빌드합니다. GitHub Codespaces와 Dev Container에는 Docker가 들어 있습니다. 자세한 내용은 [컨테이너 이미지와 ACR Tasks](../scripts/README.md#container-images-and-acr-tasks)에 있습니다.
@@ -217,7 +218,7 @@ contoso-travel (에이전트)
 > [!IMPORTANT]
 > 이 단계에서 만드는 리소스는 삭제하기 전까지 비용이 발생할 수 있습니다. Azure 문제로 Foundry 계정과 해당 리소스 그룹이 삭제되지 않고 남을 수 있습니다. 자세한 내용은 [정리](#정리)를 참고합니다.
 
-> **대기 시간 계획:** 대부분의 단계는 클라우드 작업을 기다립니다. 실제 실행에서 Insights는 약 15분, 채점은 버전당 15~20분이 걸렸고, 파인튜닝 작업은 GPU를 약 1시간 기다린 뒤 16분 동안 학습했습니다. 파인튜닝처럼 오래 걸리는 단계는 일찍 시작합니다.
+> **대기 시간 계획:** 실행 가능한 단계 대부분은 클라우드 작업을 기다립니다. 실제 실행에서 채점은 버전당 15~20분이 걸렸으며, Insights 실행과 파인튜닝은 이 구독에서 차단됩니다.
 
 > **팁:** 번호가 붙은 스크립트는 각각 터미널 하나에서 한 번만 실행하고, 끝날 때까지 그 터미널을 건드리지 않습니다. 터미널에 입력하면 스크립트가 멈출 수 있습니다.
 
@@ -361,14 +362,14 @@ v1이 생긴 뒤에는 셋업이 `azd up` 대신 `azd provision`과 `azd deploy 
 ./scripts/05-insights.ps1
 ```
 
-이 명령은 셋업이 이미 배포한 `insights-judge` 모델을 사용해, 최근 3시간 동안의 트레이스를 대상으로 Insights 실행을 한 번 시작합니다. 발견 사항을 출력하고, 다음 단계에서 사용할 수 있도록 (ID를 모두 뺀 채로) `.azure/<env>/insights/findings.json`에 저장합니다. Insights가 작업하는 동안에는 아무것도 출력하지 않으며, 실제 실행에서는 약 15분이 걸렸습니다. 질문을 실행한 지 더 오래되었다면 `--lookback-hours 6`(PowerShell: `-LookbackHours 6`) 옵션을 추가합니다.
+이 구독에서는 지원하지 않는 심사 모델이 필요하므로 Insights 실행이 차단됩니다. 기존 모니터 상태를 조회하려면 `./scripts/05-insights.sh --inspect`(PowerShell: `./scripts/05-insights.ps1 -Inspect`)를 사용하세요. 분석을 시작하지 않습니다.
 
 > 💬 **Copilot에게 묻기(선택):** *"`.azure/<env>/insights/findings.json`을 읽어 주세요. 각 발견 사항을 쉬운 문장 하나로 설명하고, 해당하는 트레이스가 많은 순서로 정렬해 주세요. 어떤 것이 지침 문제로 보이고, 어떤 것이 도구나 데이터 문제로 보이는지도 알려 주세요."*
 
-### 트레이스와 발견 사항 읽기
+### 트레이스 읽기
 
 1. Foundry에서 **contoso-travel → Traces**를 엽니다. HERO 트레이스 하나를 골라 도구 호출, 정책 확인, 예약 시도, 반환된 결과를 차례로 살펴봅니다.
-2. **Insights**를 엽니다. 발견 사항을 읽고, 각 발견 사항에 해당하는 트레이스가 몇 개인지 기록합니다.
+2. 이 구독에서는 Insights 실행이 차단됩니다. 기존 발견 사항이 있다면 조회할 수 있지만, 없다면 이 단계를 건너뜁니다.
 
    발견 사항의 문구는 실행할 때마다 달라지므로, *직접* 실행해서 나온 결과를 기준으로 삼습니다.
 3. 3단계의 요약(`.azure/<env>/questions/exploring-v1-*.md`)을 열고, 쉬운 질문에서 어려운 질문으로 갈수록 응답 시간과 토큰이 어떻게 늘어나는지 살펴봅니다.
@@ -379,7 +380,7 @@ v1이 생긴 뒤에는 셋업이 `azd up` 대신 `azd provision`과 `azd deploy 
 
 > 📏 **주목할 기능: Rubric Evaluator.** 모든 버전을 같은 스코어카드로 채점하고, Insights가 찾아낸 내용으로 스코어카드 초안을 만드는 과정을 보여 줍니다.
 >
-> 🔀 **주목할 기능: Model Router.** 처음으로 측정하는 변경입니다. Foundry가 요청마다 모델을 고르게 합니다.
+> 🔀 **Model Router 비교:** 이 구독에서는 사용할 수 없습니다. 지원되는 모델을 유지하는 변경안은 Agent Optimizer로 검토합니다.
 
 ### 측정하고, 한 번에 한 가지씩 바꿔 보기
 
@@ -424,114 +425,13 @@ Foundry에서는 초안에 **"Generated with input-quality warnings: The agent h
 ./scripts/07-score.ps1 run -Label v1
 ```
 
-이 명령은 고정 스코어카드와 `gpt-5.4-mini` 심사 모델을 사용해 **테스트 질문 24개**로 v1을 세 번 채점합니다. 각 라운드는 버전 번호로 v1을 호출하는 Foundry 평가입니다. v1은 이 질문을 한 번도 본 적이 없습니다. 테스트 질문에는 다른 곳에 전혀 나오지 않는 도시와 영수증이 쓰입니다. 실제 실행에서 라운드 하나에 4~7분이 걸렸으므로, 기본값인 세 라운드는 버전당 약 15~20분이 걸립니다. 빠른 리허설에는 `--repeats 1`(`-Repeats 1`)로도 충분합니다.
+이 명령은 고정 스코어카드와 `gpt-4.1-mini` 심사 모델을 사용해 **테스트 질문 24개**로 v1을 세 번 채점합니다. 각 라운드는 버전 번호로 v1을 호출하는 Foundry 평가입니다. v1은 이 질문을 한 번도 본 적이 없습니다. 테스트 질문에는 다른 곳에 전혀 나오지 않는 도시와 영수증이 쓰입니다. 실제 실행에서 라운드 하나에 4~7분이 걸렸으므로, 기본값인 세 라운드는 버전당 약 15~20분이 걸립니다. 빠른 리허설에는 `--repeats 1`(`-Repeats 1`)로도 충분합니다.
 
 > 💬 **Copilot에게 묻기(선택):** *"`07-score compare`의 출력입니다: [붙여 넣기]. v1이 지금 어디에 서 있는지, 가장 약한 평가 항목은 무엇인지, 라운드 사이에 통과 개수가 얼마나 달라졌는지 알려 주세요."*
 
-#### 7단계. Model Router로 v2를 만들고 채점하기
+#### 7~8단계. Model Router 및 파인튜닝 비교(차단됨)
 
-```bash
-# zsh/bash
-./scripts/08-model-router.sh
-./scripts/07-score.sh run --label v2
-```
-
-```powershell
-# PowerShell
-./scripts/08-model-router.ps1
-./scripts/07-score.ps1 run -Label v2
-```
-
-지침도 같고 도구도 같습니다. 달라진 점은 Model Router가 요청마다 모델을 고른다는 것 하나뿐입니다. 포털은 계속 v1을 사용합니다.
-
-> 💬 **Copilot에게 묻기(선택):** *"이 `compare` 출력에서 v1과 v2를 비교해 주세요: [붙여 넣기]. 이번 걸음이 올라갔는지 내려갔는지, 어떤 난이도의 질문에서 그랬는지, 그리고 이 결과로 보아 더 저렴한 모델을 어디에서 안전하게 쓸 수 있는지 알려 주세요."*
-
-#### 7b단계(선택). Quality 모드의 Model Router 사용해 보기
-
-기본값인 **Balanced** 모드는 품질이 비슷한 모델 중 가장 저렴한 모델을 고릅니다. v2가 더 저렴하지만 어려운 질문에서 점수가 낮다면, 프롬프트마다 가장 강력한 모델을 고르는 **Quality** 모드를 사용해 봅니다.
-
-```bash
-# zsh/bash
-./scripts/08-model-router.sh --mode quality
-./scripts/07-score.sh run --label v2-quality
-```
-
-```powershell
-# PowerShell
-./scripts/08-model-router.ps1 -Mode quality
-./scripts/07-score.ps1 run -Label v2-quality
-```
-
-이 명령은 두 번째 라우터 배포인 `model-router-quality`(용량 300)와, 이 배포를 사용하는 에이전트 버전 하나를 만들고 **v2-quality** 레이블을 붙입니다. v1에서 바꾼 것은 여전히 모델 선택 한 가지뿐입니다.
-
-#### 8단계. 파인튜닝한 더 작은 모델인 v2-alt를 만들고 채점하기
-
-모델이 무엇을 보고 배울지 사람이 승인해야 하므로, 이 단계는 여러 과정으로 나뉩니다.
-
-> **먼저 교사 모델을 고릅니다.** 학생 모델은 학습하는 답변보다 나아질 수 없습니다. v1의 주된 약점이 지침에 있다면 v1이 어려운 질문에 내놓은 답변은 검토를 거의 통과하지 못하고, 학생 모델은 주로 쉬운 사례만 배우게 됩니다. 이런 경우에는 4막을 먼저 진행하고, 개선된 **v3**을 교사 모델로 사용합니다. `generate`에 `--teacher-label v3`(PowerShell: `-TeacherLabel v3`) 옵션을 추가하면 학생 모델은 v2-alt 대신 **v3-student**가 됩니다. 이후 단계는 교사 모델을 기억합니다.
->
-> **그다음, 교사 모델이 도구를 어떻게 사용했는지 확인합니다.** 검토 시트에는 모든 답변의 `tools_called`가 나열되어 있습니다. 많은 답변이 같은 도구 문제(비어 있으면 안 되는데 비어 있는 검색 결과, 에이전트가 조회하지 못한 가격)로 실패한다면, 먼저 도구를 고치고 **v3-tools**를 만든 다음(4막, 7단계) 그 버전으로 가르칩니다. `--teacher-label v3-tools`(`-TeacherLabel v3-tools`)를 지정합니다. 학생 모델은 교사 모델의 답변뿐 아니라 우회 방법까지 그대로 따라 합니다.
-
-교사 모델(기본값은 v1)에게 학습 질문 48개를 묻습니다.
-
-```bash
-# zsh/bash
-./scripts/09-fine-tune.sh generate
-```
-
-```powershell
-# PowerShell
-./scripts/09-fine-tune.ps1 generate
-```
-
-트레이스가 들어올 때까지 몇 분 기다린 다음, 교사 모델의 답변을 검토 시트로 모읍니다.
-
-```bash
-# zsh/bash
-./scripts/09-fine-tune.sh harvest
-```
-
-```powershell
-# PowerShell
-./scripts/09-fine-tune.ps1 harvest
-```
-
-이제 **검토**합니다. `.azure/<env>/fine-tune/<teacher>/traces.review.jsonl`을 엽니다. 카테고리(category)와 분할(split)은 이미 채워져 있습니다. 가르쳐도 좋다고 판단한 답변마다 다음과 같이 합니다.
-
-- `accepted`를 `true`로 설정합니다.
-- `rubric_score`를 0.5 이상으로 지정합니다.
-- `hard_gates`의 다섯 가지 검사(올바른 정책 결정, 추천 전 확인, 지어낸 규칙 인용 없음, 합계가 맞음, 모든 내용이 도구에서 나옴)를 모두 체크합니다.
-- 짧은 `review_reason`을 작성합니다.
-
-> 💬 **Copilot에게 묻기(선택이지만 여기서는 특히 유용함):** *"`.azure/<env>/fine-tune/<teacher>/traces.candidates.jsonl`을 읽어 주세요. 각 답변의 도구 호출과 결과를 `data/fixtures/`와 대조해서 비어 있으면 안 되는데 비어 있는 검색, 맞지 않는 합계, 추천 전에 건너뛴 정책 확인이 있는지 확인해 주세요. 한 줄짜리 이유와 함께 수락 또는 거부를 제안하고, `data/fine-tuning-review.json`의 최솟값에 못 미치는 카테고리가 있으면 알려 주세요. 제가 승인하기 전까지는 검토 파일을 수정하지 말아 주세요."*
-
-학습 답변은 30개 이상, 검증 답변은 6개 이상 필요합니다. 또한 학습 답변은 모든 카테고리에서 [`data/fine-tuning-review.json`](../data/fine-tuning-review.json)에 정한 최솟값 이상을 채워야 합니다. 최솟값은 `compliant_planning` 8개, `refusal` 4개, `receipts` 4개, `accessibility` 5개, `numbers` 4개이며, 부족한 카테고리가 있으면 `curate`가 알려 줍니다. 가장 빠듯한 것은 거절(refusal)입니다. 학습 질문 중 거절 질문은 6개뿐이므로, 교사 모델이 그중 여러 개에서 정책 확인을 건너뛰었다면 아무것도 추천하지 않는 거절 답변을 수락하거나, 먼저 확인하는 교사 모델로 가르쳐야 할 수도 있습니다. 교사 모델이 틀린 질문은 제외합니다. 실수를 가르치면 학생 모델이 더 나빠집니다. 그런 다음 검토 내용을 확인해 파일을 만들고, 학습 작업을 시작하고, 나중에 상태를 확인하고, 상태가 `succeeded`가 되면 모델을 배포하고, v2-alt(또는 v3-student)를 만들어 채점합니다.
-
-```bash
-# zsh/bash
-./scripts/09-fine-tune.sh curate
-./scripts/09-fine-tune.sh submit
-./scripts/09-fine-tune.sh status
-./scripts/09-fine-tune.sh deploy
-./scripts/09-fine-tune.sh agent
-./scripts/07-score.sh run --label v2-alt    # 또는: --label v3-student
-```
-
-```powershell
-# PowerShell
-./scripts/09-fine-tune.ps1 curate
-./scripts/09-fine-tune.ps1 submit
-./scripts/09-fine-tune.ps1 status
-./scripts/09-fine-tune.ps1 deploy
-./scripts/09-fine-tune.ps1 agent
-./scripts/07-score.ps1 run -Label v2-alt    # 또는: -Label v3-student
-```
-
-테스트 질문은 절대 학습에 사용하지 않습니다. 테스트 질문이 하나라도 섞여 들어가면 curate 단계가 진행을 거부합니다. 학생 모델은 교사 모델의 지침을 그대로 유지하고 모델만 바꾸므로, 교사 모델에서 한 걸음 떨어진 버전입니다.
-
-> **학생 모델의 배포는 하루 정도만 유지됩니다.** `deploy`는 Developer 계층을 사용합니다. 시간당 호스팅 요금은 없지만 약 24시간 뒤에 제거되며, 속도도 보장되지 않습니다. `deploy`, `agent`, 채점을 한자리에서 이어서 실행하고, 학생 모델은 속도가 아니라 품질로 비교하며, 그대로 라이브로 전환하지 않습니다.
-
-> **알아 두면 좋은 점: 도구를 사용하는 에이전트를 트레이스로 가르치기.** 학생 모델이 도구를 *사용하는* 법을 배우려면, 학습 예제에 최종 답변뿐 아니라 도구 호출과 그 결과도 들어 있어야 합니다. `curate`는 Azure 파인튜닝이 도구 호출용으로 허용하는 형식에 맞춰 모든 예제를 이런 방식으로 만듭니다. 모든 행에 도구 정의를 넣고, `"parallel_tool_calls": true`를 지정하고, 모든 객체에 (비어 있더라도) `properties`와 `required`가 있는 일반 JSON 스키마를 쓰고, 도구 호출 메시지에는 `content`를 넣지 않고, 도구 결과는 그 결과를 요청한 호출 바로 뒤에 둡니다. 작업이 전처리 단계에서 모든 줄에 **"contains invalid schema"** 오류를 내며 실패한다면, 문제는 예제가 아니라 각 행의 공통 부분(`tools` 목록과 그 스키마)에 있습니다. 학습 파일을 Foundry 팀의 [파인튜닝 리포지토리](https://github.com/microsoft-foundry/fine-tuning)와 비교해 봅니다. 이 리포지토리에는 트레이스를 학습 데이터로 바꾸는 스크립트와 실제로 동작하는 도구 호출 샘플이 있습니다. 작업이 시작되면 전처리에 몇 분이 걸리므로, 몇 시간 뒤가 아니라 `submit` 직후에 `status`를 확인합니다.
+이 구독에서는 `gpt-4o`와 `gpt-4.1-mini` 이외의 배포가 필요한 Model Router 및 파인튜닝 비교를 사용할 수 없습니다. `08-model-router`와 `09-fine-tune` 스크립트는 이유를 출력하고 Azure에 접근하거나 리소스를 만들기 전에 종료합니다. 이 비교 단계는 건너뛰고 9단계로 진행하세요. 기존 Insights 결과 조회(`05-insights --inspect`)는 읽기 전용으로 가능하지만, Insights 실행 시작도 차단됩니다.
 
 #### 9단계. 비교하기
 
@@ -551,7 +451,7 @@ Foundry에서는 초안에 **"Generated with input-quality warnings: The agent h
 2. **클라이밍:** 모든 시도를 지금까지의 최고 버전과 비교합니다. 차이, 차이의 95% 구간, 판정(상승, 보합, 하락), 정책 평가 항목의 유지 여부, 답변당 비용, 결정이 나옵니다. [클라이밍 읽기](#클라이밍-읽기)를 참고합니다.
 3. **평가 항목:** 모든 버전의 모든 스코어카드 평가 항목이 나오므로, *무엇이* 움직였는지 볼 수 있습니다.
 
-`.azure/<env>/scores/climb.svg`에는 계단 차트가 그려져 있습니다. 브라우저나 VS Code에서 엽니다. 답변당 비용은 Foundry가 기록한 토큰과 [`data/model-prices.json`](../data/model-prices.json)의 가격으로 계산합니다. Model Router나 파인튜닝한 모델을 사용하는 버전에는 "—"가 표시됩니다. Foundry는 라우터가 어떤 모델을 골랐는지 알려 주지 않고, 학생 모델의 가격은 목록에 없기 때문입니다.
+`.azure/<env>/scores/climb.svg`에는 계단 차트가 그려져 있습니다. 브라우저나 VS Code에서 엽니다. 답변당 비용은 Foundry가 기록한 토큰과 [`data/model-prices.json`](../data/model-prices.json)의 가격으로 계산합니다. 차단된 Model Router 및 파인튜닝 비교는 채점된 버전이 없습니다.
 
 > 💬 **Copilot에게 묻기(선택):** *"이 `compare` 출력을 힐 클라이밍 이야기로 풀어 주세요: [붙여 넣기]. 각 시도가 지금까지의 최고 버전보다 상승했는지, 보합인지, 하락했는지, 그리고 그 걸음이 무엇을 알려 주었는지 설명해 주세요. 어떤 차이가 단순한 노이즈인지, 정책 평가 항목이 유지되었는지도 알려 주세요."*
 
@@ -559,7 +459,7 @@ Foundry에서는 초안에 **"Generated with input-quality warnings: The agent h
 
 1. Foundry에서 **Rubric Evaluator**(**Evaluations → Evaluators**)를 열고 `contoso-travel-scorecard-draft`와 `contoso-travel-scorecard`를 나란히 봅니다. 초안의 평가 항목을 살펴보면서 일반적인 템플릿이 아니라 Insights 발견 사항에서 비롯된 평가 항목을 찾고, 채점을 맡는 고정 스코어카드와 비교합니다.
 2. v1이 테스트 질문에서 받은 점수를 봅니다. 테스트 질문은 어느 버전에게나 처음 보는 질문이라는 점을 기억합니다.
-3. Foundry에서 **Model Router** 배포(**Models → `model-router`**)를 엽니다. v2는 v1에서 모델 하나만 바꿉니다. v2-alt도 한 가지만 바꿉니다. 바로 학습시킨 더 작은 모델입니다.
+3. Model Router와 파인튜닝 비교는 지원하지 않는 배포가 필요하므로 이 구독에서 차단된다고 설명합니다.
 4. 클라이밍 표와 계단 차트를 열고 다음과 같이 읽습니다.
    - **상승**은 95% 구간 전체가 0보다 크다는 뜻입니다. 흔들림 안에 있는 차이는 아무리 좋아 보여도 **보합**입니다.
    - **더 나은 품질**은 정책 결정이 계속 올바를 때만 더 나은 것입니다. 정책 열과 가장 약한 영역을 확인합니다.
@@ -684,61 +584,11 @@ Foundry에서는 초안에 **"Generated with input-quality warnings: The agent h
 
    > 💬 **Copilot에게 묻기(선택):** *"이 `compare` 출력에서 v3을 출발 버전과 비교해 주세요: [붙여 넣기]. 옵티마이저의 연습 점수 향상과 테스트 점수 향상을 비교해 주세요. 정책 평가 항목이 유지되었는지, v3을 라이브로 전환해야 하는지도 알려 주세요."*
 
-5. **선택: 개선된 지침을 다시 Model Router에 적용하기(v3-router).** 3막에서 Model Router가 더 저렴했지만 품질이 떨어졌다면, 약점은 라우터가 아니라 지침에 있었을 수 있습니다. 이제 v3에 더 나은 지침이 있으니 이 지침을 Model Router에서 시험해 봅니다. v3에서 모델 하나만 바꾼 것입니다.
+5. **Model Router 배포(차단됨).** `11-promote router`는 이 구독에서 지원하지 않는 Model Router 배포가 필요합니다. 명령은 Azure에 접근하기 전에 종료되므로 이 비교를 건너뜁니다.
 
-   ```bash
-   # zsh/bash
-   ./scripts/11-promote.sh router
-   ./scripts/07-score.sh run --label v3-router
-   ./scripts/07-score.sh compare
-   ```
+6. **Insights 후속 분석(차단됨).** 새 Insights 분석을 시작하려면 지원하지 않는 심사 모델이 필요합니다. `05-insights --inspect`로 기존 모니터를 읽기 전용 조회할 수 있지만 분석은 시작하지 않습니다.
 
-   ```powershell
-   # PowerShell
-   ./scripts/11-promote.ps1 router
-   ./scripts/07-score.ps1 run -Label v3-router
-   ./scripts/07-score.ps1 compare
-   ```
-
-   v3-router가 더 낮은 비용으로 v3의 품질을 유지한다면, 두 레버의 장점을 모두 얻은 것입니다. 더 나은 지침, *그리고* 더 저렴한 모델 조합입니다.
-
-   v2에서 최적화했다면 v3은 이미 Model Router에서 실행되므로 바꿀 것이 없습니다. 이 단계를 건너뜁니다. `router` 명령도 이를 알려 주고 아무것도 배포하지 않은 채 멈춥니다.
-
-   `router` 명령은 마지막에 포털이 이전에 라이브였던 버전을 다시 가리키게 합니다. 터미널 하나에서 한 번만 실행합니다. 명령이 중간에 멈추면(예: 다른 배포가 아직 실행 중이어서 `DeploymentActive` 오류가 난 경우) 채점하기 전에 라이브 버전을 직접 되돌려 놓습니다.
-
-   ```bash
-   # zsh/bash
-   ./scripts/11-promote.sh go-live --label <the label that was live>
-   ```
-
-   ```powershell
-   # PowerShell
-   ./scripts/11-promote.ps1 go-live -Label <the label that was live>
-   ```
-
-   스모크 테스트 질문에는 출발 날짜가 없으므로, 여기서 "no lead-time rule returned"는 실패가 아니라 정상적인 답변입니다.
-
-6. **선택: Insights로 다시 확인하기.** 스코어카드는 v3이 *얼마나* 나아졌는지 알려 줍니다. Insights는 *어떤 문제가 사라졌는지* 알려 줍니다. v3에게 탐색 질문을 한 번씩 묻고, 그 트레이스만 대상으로 짧은 Insights 스캔을 실행합니다.
-
-   ```bash
-   # zsh/bash
-   ./scripts/04-run-questions.sh --label v3 --repeats 1 --parallel 3
-   ./scripts/05-insights.sh --label v3 --lookback-hours 1
-   ```
-
-   ```powershell
-   # PowerShell
-   ./scripts/04-run-questions.ps1 -Label v3 -Repeats 1 -Parallel 3
-   ./scripts/05-insights.ps1 -Label v3 -LookbackHours 1
-   ```
-
-   질문이 끝나자마자 스캔을 시작해야 1시간 범위에 v3의 트레이스만 들어갑니다. 발견 사항은 v1의 파일 옆에 `findings-v3.json`으로 저장됩니다. 두 목록을 비교해 어떤 발견 사항이 사라졌고, 어떤 것이 줄었고, 어떤 것이 남았는지 확인합니다. 여기서는 한 번이면 충분합니다. 실제 실행에서는 Insights가 가장 비용이 많이 드는 단계였습니다.
-
-   Insights는 이전 발견 사항을 목록에 그대로 두고 새 발견 사항을 추가하므로, **새** 발견 사항을 트레이스 비율로 비교합니다(이번 36개 대 이전 108개).
-
-   > 💬 **Copilot에게 묻기(선택):** *"`.azure/<env>/insights/findings-v3.json`과 `findings.json`을 트레이스 비율로 비교해 주세요. 어떤 발견 사항이 사라졌고, 어떤 것이 줄었고, 어떤 것이 여전히 남아 있고, 어떤 것이 새로 생겼는지 알려 주세요. 남은 발견 사항 중 어떤 것에 지침 변경이 필요하고, 어떤 것에 코드나 도구 변경이 필요한지도 알려 주세요."*
-
-7. **도구 고치기(v3-tools).** 지침만으로 할 수 있는 일에는 한계가 있습니다. 트레이스와 Insights 발견 사항이 도구에 대해 무엇을 말하는지 살펴봅니다. 통화가 빠진 가격, 픽스처에서 쓰지 않는 코드를 에이전트가 추측하는 바람에 비어 있는 채로 돌아오는 검색, 에이전트가 확인할 수 없는 연결편, 에이전트가 스스로 계산해야 하는 여행 기간 같은 것입니다. [`src/agent/ContosoTravel.Agent.Tools/`](../src/agent/ContosoTravel.Agent.Tools/)의 **툴셋 2**는 이런 문제를 고칩니다. 모든 가격에 통화가 붙고, 알 수 없는 장소를 검색하면 그렇다고 알려 주면서 픽스처에 있는 장소를 나열하고, `check_connection`이 환승 시간을 확인하며, 여정과 예약에서 호텔 숙박 일수와 차량 대여 일수를 셉니다. 정책 확인은 두 툴셋에서 같습니다. 도구만 바꿔 v3을 다시 만들고 채점합니다.
+7. **도구 고치기(v3-tools).** 지침만으로 할 수 있는 일에는 한계가 있습니다. 트레이스가 도구에 대해 무엇을 말하는지 살펴봅니다. 통화가 빠진 가격, 픽스처에서 쓰지 않는 코드를 에이전트가 추측하는 바람에 비어 있는 채로 돌아오는 검색, 에이전트가 확인할 수 없는 연결편, 에이전트가 스스로 계산해야 하는 여행 기간 같은 것입니다. [`src/agent/ContosoTravel.Agent.Tools/`](../src/agent/ContosoTravel.Agent.Tools/)의 **툴셋 2**는 이런 문제를 고칩니다. 모든 가격에 통화가 붙고, 알 수 없는 장소를 검색하면 그렇다고 알려 주면서 픽스처에 있는 장소를 나열하고, `check_connection`이 환승 시간을 확인하며, 여정과 예약에서 호텔 숙박 일수와 차량 대여 일수를 셉니다. 정책 확인은 두 툴셋에서 같습니다. 도구만 바꿔 v3을 다시 만들고 채점합니다.
 
    ```bash
    # zsh/bash
@@ -754,9 +604,9 @@ Foundry에서는 초안에 **"Generated with input-quality warnings: The agent h
    ./scripts/07-score.ps1 compare
    ```
 
-   이미 만든 버전은 배포할 때의 툴셋을 그대로 유지하므로, 이전 점수도 계속 유효합니다. v3-tools가 좋은 결과를 낸다면 파인튜닝의 교사 모델로도 더 적합합니다(8단계에서 `--teacher-label v3-tools`, PowerShell에서는 `-TeacherLabel v3-tools` 사용). 직접 도구를 고쳐 보고 싶다면 `tools`를 실행하기 전에 `ContosoTools.cs`의 툴셋 2를 수정하고, 먼저 `dotnet test --solution ContosoTravel.slnx`를 실행합니다. v3-tools가 한 번 만들어지면 `tools`는 그 버전을 재사용합니다.
+   이미 만든 버전은 배포할 때의 툴셋을 그대로 유지하므로, 이전 점수도 계속 유효합니다. 직접 도구를 고쳐 보고 싶다면 `tools`를 실행하기 전에 `ContosoTools.cs`의 툴셋 2를 수정하고, 먼저 `dotnet test --solution ContosoTravel.slnx`를 실행합니다. v3-tools가 한 번 만들어지면 `tools`는 그 버전을 재사용합니다.
 
-   > 💬 **Copilot에게 묻기(선택):** *"`src/agent/ContosoTravel.Agent.Tools/ContosoTools.cs`에서 툴셋 1과 툴셋 2를 비교해 주세요. 각 차이가 `.azure/<env>/insights/findings.json`의 어떤 발견 사항과 `.azure/<env>/questions/`의 어떤 답변을 해결하는지 알려 주세요."*
+   > 💬 **Copilot에게 묻기(선택):** *"`src/agent/ContosoTravel.Agent.Tools/ContosoTools.cs`에서 툴셋 1과 툴셋 2를 비교해 주세요. 각 차이가 `.azure/<env>/questions/`의 어떤 답변을 해결하는지 알려 주세요."*
 
 8. **다시 오르기(v4).** 지금까지의 최고 버전(대개 v3-tools)에서 옵티마이저를 한 번 더 실행합니다. 새 작업이 시작되며, 첫 번째 라운드의 파일은 `.azure/<env>/optimizer/runs/` 아래에 그대로 남습니다. 같은 방식으로 후보를 검토한 다음, 신뢰할 수 있는 후보를 **v4**로 배포합니다. v4는 출발한 버전의 툴셋을 그대로 유지합니다.
 

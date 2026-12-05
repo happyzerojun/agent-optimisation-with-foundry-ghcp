@@ -15,6 +15,8 @@ namespace ContosoTravel.Agent.Tools;
 /// <param name="Toolset">The tools of this version: <c>CONTOSO_TOOLSET</c>, toolset 1 when unset.</param>
 public sealed record AgentSettings(string ProjectEndpoint, string Model, string Instructions, AgentConfiguration Configuration, string Version, Toolset Toolset = Toolset.Original)
 {
+    private static readonly HashSet<string> SupportedModels = new(["gpt-4o", "gpt-4.1-mini"], StringComparer.Ordinal);
+
     /// <summary>The SHA-256 of <see cref="Instructions"/>; the agent logs its first 12 characters as <c>instruction_sha</c>.</summary>
     public string InstructionSha => AgentConfiguration.Sha256(Instructions);
 
@@ -47,6 +49,11 @@ public sealed record AgentSettings(string ProjectEndpoint, string Model, string 
         var instructions = AgentConfigurationLoader.ComposeRequiredInstructions(configuration);
         var model = (string.IsNullOrEmpty(configuration.Model) ? null : configuration.Model) ?? Value("AZURE_AI_MODEL_DEPLOYMENT_NAME")
             ?? throw new InvalidOperationException("The active config must specify a model deployment.");
+        if (!SupportedModels.Contains(model))
+        {
+            throw new InvalidOperationException($"Model deployment '{model}' is not supported. Use gpt-4o or gpt-4.1-mini.");
+        }
+
         return new AgentSettings(projectEndpoint, model, instructions, configuration, environment("FOUNDRY_AGENT_VERSION") ?? "local", toolset);
 
         string? Value(string name) => environment(name) is { Length: > 0 } value ? value : null;

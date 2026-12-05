@@ -420,6 +420,12 @@ module webRoles 'modules/web-roles.bicep' = {
   }
 }
 
+// Express Container Apps environments (e.g. Azure for Students) reject registries[].identity,
+// so the portal pulls with the registry's admin credentials instead.
+// The registry created by modules/acr.bicep is named cr<resourceToken>; this name is known at the start of
+// the deployment, which listCredentials requires (registryName comes from a module output).
+var webRegistryCredentials = listCredentials(resourceId('Microsoft.ContainerRegistry/registries', '${abbrs.containerRegistryRegistries}${resourceToken}'), '2023-07-01')
+
 module web 'br/public:avm/res/app/container-app:0.23.1' = {
   name: 'web'
   dependsOn: [
@@ -439,13 +445,18 @@ module web 'br/public:avm/res/app/container-app:0.23.1' = {
     registries: [
       {
         server: resources.outputs.AZURE_CONTAINER_REGISTRY_ENDPOINT
-        identity: 'system'
+        username: webRegistryCredentials.username
+        passwordSecretRef: 'registry-password'
       }
     ]
     secrets: [
       {
         name: webAppInsightsSecretName
         value: webLookups.outputs.applicationInsightsConnectionString
+      }
+      {
+        name: 'registry-password'
+        value: webRegistryCredentials.passwords[0].value
       }
     ]
     activeRevisionsMode: 'Single'

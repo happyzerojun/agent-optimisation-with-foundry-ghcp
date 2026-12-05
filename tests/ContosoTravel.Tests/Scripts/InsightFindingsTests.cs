@@ -61,13 +61,13 @@ public sealed class InsightFindingsTests
     [Fact]
     public void Runs_are_active_until_they_finish_and_print_their_error_code()
     {
-        var running = JsonNode.Parse("""{"id": "run_1", "status": "Running", "model_deployment_name": "insights-judge", "error": null}""")!.AsObject();
-        var failed = JsonNode.Parse("""{"id": "run_2", "status": "failed", "model_deployment_name": "insights-judge", "error": {"code": "TooManyRequests"}}""")!.AsObject();
+        var running = JsonNode.Parse("""{"id": "run_1", "status": "Running", "model_deployment_name": "gpt-4.1-mini", "error": null}""")!.AsObject();
+        var failed = JsonNode.Parse("""{"id": "run_2", "status": "failed", "model_deployment_name": "gpt-4.1-mini", "error": {"code": "TooManyRequests"}}""")!.AsObject();
 
         Assert.True(InsightFindings.IsActive(running));
         Assert.False(InsightFindings.IsActive(failed));
         Assert.False(InsightFindings.IsActive(new JsonObject()));
-        Assert.Equal("- run_1: status=Running model=insights-judge error=none", InsightFindings.RunLine(running));
-        Assert.Equal("- run_2: status=failed model=insights-judge error=TooManyRequests", InsightFindings.RunLine(failed));
+        Assert.Equal("- run_1: status=Running model=gpt-4.1-mini error=none", InsightFindings.RunLine(running));
+        Assert.Equal("- run_2: status=failed model=gpt-4.1-mini error=TooManyRequests", InsightFindings.RunLine(failed));
     }
 }

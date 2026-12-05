@@ -11,7 +11,8 @@ The command validates the repository, signs you in only if needed, proposes the
 active Azure subscription and eastus2 as defaults, runs preflight, and creates
 the azd environment contoso-travel-NNNNNN with a random suffix. azd up then
 builds the complete environment in resource group rg-contoso-travel-NNNNNN: all
-five model deployments, monitoring, Hosted Agent v1, and the portal.
+two supported model deployments (gpt-4o and gpt-4.1-mini), monitoring, Hosted
+Agent v1, and the portal.
 
 --suffix NNNNNN resumes that environment and keeps its subscription and region.
 Once v1 is recorded, setup runs azd provision and azd deploy web instead of

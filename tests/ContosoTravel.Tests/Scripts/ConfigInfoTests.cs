@@ -41,14 +41,14 @@ public sealed class ConfigInfoTests : IDisposable
     {
         Directory.CreateDirectory(Path.Combine(configs, "baseline"));
         Directory.CreateDirectory(Path.Combine(configs, "cand_mini"));
-        File.WriteAllText(Path.Combine(configs, "baseline", "metadata.yaml"), "model: gpt-5.4\ninstruction_file: instructions.md\n");
+        File.WriteAllText(Path.Combine(configs, "baseline", "metadata.yaml"), "model: gpt-4o\ninstruction_file: instructions.md\n");
         File.WriteAllText(Path.Combine(configs, "baseline", "instructions.md"), "Line one\r\nline two\r\n");
-        File.WriteAllText(Path.Combine(configs, "cand_mini", "metadata.yaml"), "model: gpt-5.4-mini\ninstruction_file: ../baseline/instructions.md\n");
+        File.WriteAllText(Path.Combine(configs, "cand_mini", "metadata.yaml"), "model: gpt-4.1-mini\ninstruction_file: ../baseline/instructions.md\n");
 
         var candidate = AgentConfigFolder.Describe(configs, "cand_mini");
 
         Assert.True(candidate.Exists);
-        Assert.Equal("gpt-5.4-mini", candidate.Model);
+        Assert.Equal("gpt-4.1-mini", candidate.Model);
         Assert.Equal("../baseline/instructions.md", candidate.InstructionName);
         Assert.Equal(Path.Combine(configs, "baseline", "instructions.md"), candidate.InstructionFile);
         Assert.Equal(TextHash.Sha256("Line one\nline two"), candidate.InstructionSha);

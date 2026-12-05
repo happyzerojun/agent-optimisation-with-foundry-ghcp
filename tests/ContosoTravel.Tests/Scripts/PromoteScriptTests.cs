@@ -7,12 +7,11 @@ namespace ContosoTravel.Tests.Scripts;
 
 public sealed class PromoteScriptTests
 {
-    // Optimizing from v2 gives a v3 that already runs on Model Router, so the router step would deploy a copy of v3. It
-    // must stop before it writes a config folder or deploys anything.
+    // Model Router is outside the subscription's supported model set, so this step must stop before environment access.
     [Theory]
     [InlineData("bash")]
     [InlineData("pwsh")]
-    public async Task RouterRefusesAV3AlreadyOnModelRouter(string shell)
+    public async Task RouterStepIsDisabledForThisSubscription(string shell)
     {
         var repo = Directory.CreateTempSubdirectory("contoso-promote-").FullName;
         try
@@ -24,7 +23,7 @@ public sealed class PromoteScriptTests
             var (code, output) = await RunAsync(shell, repo);
 
             Assert.True(code == 9, $"{shell}: exit {code}\n{output}");
-            Assert.Contains("v3 already runs on Model Router, so the router step would change nothing.", output);
+            Assert.Contains("Model Router is disabled: it is not one of the supported models", output);
             Assert.False(Directory.Exists(Path.Combine(repo, "src", "agent", ".agent_configs", "cand_x-router")), $"{shell}: wrote a router config\n{output}");
         }
         finally
@@ -99,7 +98,7 @@ public sealed class PromoteScriptTests
         return (process.ExitCode, await stdout + await stderr);
     }
 
-    // v3 is version 4 on model-router, built from cand_x with toolset 1; v3-router is not built yet.
+    // Stub commands remain available to prove the disabled router path exits before making them.
     private const string BashMock = """
         az() { return 0; }
         azd() {
@@ -116,7 +115,7 @@ public sealed class PromoteScriptTests
         }
         dotnet() {
           case "$*" in
-            *config-info.cs*"label v3 --query version,model,config,instruction_name,toolset") printf '4\nmodel-router\ncand_x\ninstructions.md\n1\n' ;;
+            *config-info.cs*"label v3 --query version,model,config,instruction_name,toolset") printf '4\ngpt-4o\ncand_x\ninstructions.md\n1\n' ;;
             *config-info.cs*"label v3-router --query version") ;;
             *) echo "Unexpected: dotnet $*" >&2; return 9 ;;
           esac
@@ -148,7 +147,7 @@ public sealed class PromoteScriptTests
         function global:dotnet {
             $global:LASTEXITCODE = 0
             $line = $args -join ' '
-            if ($line -like '*config-info.cs* label v3 --query version,model,config,instruction_name,toolset') { '4'; 'model-router'; 'cand_x'; 'instructions.md'; '1' }
+            if ($line -like '*config-info.cs* label v3 --query version,model,config,instruction_name,toolset') { '4'; 'gpt-4o'; 'cand_x'; 'instructions.md'; '1' }
             elseif ($line -like '*config-info.cs* label v3-router --query version') { }
             else {
                 [Console]::Error.WriteLine("Unexpected: dotnet $line")

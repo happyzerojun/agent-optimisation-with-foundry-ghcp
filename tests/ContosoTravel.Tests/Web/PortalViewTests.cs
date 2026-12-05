@@ -8,7 +8,7 @@ namespace ContosoTravel.Tests.Web;
 // The policy review and service details follow renderPolicy, renderGaps and renderResult in src/web/static/app.js.
 public class PortalViewTests
 {
-    private static readonly AgentRuntime Runtime = new("contoso-travel", "enabled", "3", "4", "active", "gpt-5.4-mini", "baseline", new string('a', 64));
+    private static readonly AgentRuntime Runtime = new("contoso-travel", "enabled", "3", "4", "active", "gpt-4.1-mini", "baseline", new string('a', 64));
 
     [Fact]
     public void PolicyLines_ListGapsAndExcludedReceiptLinesBeforeTheBlockingDecisions()
@@ -100,7 +100,7 @@ public class PortalViewTests
                 new Detail("Agent", "contoso-travel"),
                 new Detail("Active version", "3"),
                 new Detail("Latest version", "4"),
-                new Detail("Model", "gpt-5.4-mini"),
+                new Detail("Model", "gpt-4.1-mini"),
                 new Detail("Configuration", "baseline"),
                 new Detail("Instruction SHA", new string('a', 64)),
                 new Detail("Response ID", "caresp_1"),
@@ -114,11 +114,11 @@ public class PortalViewTests
     [Fact]
     public void ServiceDetails_ShowDashesWithoutARuntime()
     {
-        var summary = EvidenceSummarizer.Summarize("""{"model": "gpt-5.4", "output": []}""");
+        var summary = EvidenceSummarizer.Summarize("""{"model": "gpt-4o", "output": []}""");
 
         var details = PortalView.ServiceDetails(summary, 0, runtime: null).ToDictionary(detail => detail.Label, detail => detail.Value);
 
-        Assert.Equal("gpt-5.4", details["Model"]);
+        Assert.Equal("gpt-4o", details["Model"]);
         Assert.All(new[] { "Agent", "Active version", "Instruction SHA", "Response ID", "Latency", "Input tokens" }, label => Assert.Equal(PortalView.Missing, details[label]));
     }
 
@@ -129,9 +129,9 @@ public class PortalViewTests
             ["contoso-travel", "…", "…", "…", "…", "…"],
             PortalView.RuntimeFacts(null, "contoso-travel", "…").Select(fact => fact.Value));
         Assert.Equal(
-            ["contoso-travel", "v3", "v4", "gpt-5.4-mini", "baseline", "aaaaaaaaaaaa"],
+            ["contoso-travel", "v3", "v4", "gpt-4.1-mini", "baseline", "aaaaaaaaaaaa"],
             PortalView.RuntimeFacts(Runtime, "contoso-travel").Select(fact => fact.Value));
-        Assert.Equal("contoso-travel · v3 · gpt-5.4-mini · baseline", PortalView.RuntimeSummary(Runtime));
+        Assert.Equal("contoso-travel · v3 · gpt-4.1-mini · baseline", PortalView.RuntimeSummary(Runtime));
     }
 
     [Theory]

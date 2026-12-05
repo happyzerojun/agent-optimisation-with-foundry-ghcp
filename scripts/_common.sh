@@ -2,15 +2,12 @@
 # scripts/_common.ps1 is its PowerShell twin with the same helpers.
 #
 # Version labels used across the session:
-#   v1      gpt-5.4 with the day-one instructions and toolset 1 (./scripts/02-setup.sh)
-#   v2      Model Router, Balanced mode (./scripts/08-model-router.sh)
-#   v2-quality  Model Router, Quality mode (./scripts/08-model-router.sh --mode quality)
-#   v2-alt  fine-tuned student (./scripts/09-fine-tune.sh)
+#   v1      gpt-4o with the day-one instructions and toolset 1 (./scripts/02-setup.sh)
+#   v2, v2-quality, v2-alt  legacy labels; their Model Router/fine-tuning steps are disabled
 #   v3      reviewed optimizer candidate (./scripts/11-promote.sh deploy)
-#   v3-router  v3's instructions on Model Router, Balanced (./scripts/11-promote.sh router)
-#   v3-student  v3's instructions on a model fine-tuned from v3's answers (./scripts/09-fine-tune.sh --teacher-label v3)
+#   v3-router, v3-student  legacy labels; the corresponding steps are disabled
 #   v3-tools  v3's instructions and model with toolset 2, the fixed tools (./scripts/11-promote.sh tools)
-#   v3-tools-student  v3-tools on a model fine-tuned from v3-tools' answers (./scripts/09-fine-tune.sh --teacher-label v3-tools)
+#   v3-tools-student  legacy label; fine-tuning is disabled
 #   v4      reviewed candidate of a second optimizer round (./scripts/11-promote.sh deploy --label v4)
 # Each label maps to an immutable Hosted Agent version stored in the azd
 # environment as CONTOSO_VERSION_<LABEL>, with CONTOSO_MODEL_<LABEL>,

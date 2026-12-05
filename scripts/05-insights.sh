@@ -7,10 +7,10 @@ Ask Agent Insights to read recent traces and explain where the agent struggles.
 
 Usage: ./scripts/05-insights.sh [--label v1] [--inspect] [--lookback-hours N] [--environment contoso-travel-NNNNNN]
 
-By default this starts one Insights run over the last 3 hours of traces using
-the insights-judge deployment, waits for it, prints the findings, and saves
-them (without IDs) to .azure/<environment>/insights/findings.json so step 06
-can use them. --inspect only reads and saves existing findings.
+Running Insights is disabled: its required judge model is not available in
+this subscription (supported models: gpt-4o and gpt-4.1-mini). The run is
+refused before accessing Azure. --inspect only reads and saves existing
+findings and remains available.
 
 --label names whose traces you're checking. v1 saves to findings.json (used by
 step 06); any other label saves to findings-<label>.json, so a later check on
@@ -37,8 +37,12 @@ while [[ $# -gt 0 ]]; do
     *) printf 'Unknown argument: %s\n' "$1" >&2; usage >&2; exit 2 ;;
   esac
 done
-label_key "$label" >/dev/null
+if [[ "$run_insights" == true ]]; then
+  printf 'Agent Insights is disabled: its required judge model is not available in this subscription (supported models: gpt-4o and gpt-4.1-mini).\n' >&2
+  exit 9
+fi
 
+label_key "$label" >/dev/null
 use_environment "$environment_arg"
 version="$(version_for "$label")"
 [[ -f "$state_root/questions/exploring-v$version-latest.json" ]] || \
@@ -46,6 +50,5 @@ version="$(version_for "$label")"
 save_file="$state_root/insights/findings.json"
 [[ "$label" == v1 ]] || save_file="$state_root/insights/findings-$label.json"
 
-arguments=(--lookback-hours "$lookback" --model-deployment insights-judge --project-endpoint "$project_endpoint" --save "$save_file")
-[[ "$run_insights" != true ]] || arguments=(--run "${arguments[@]}")
+arguments=(--lookback-hours "$lookback" --model-deployment gpt-4.1-mini --project-endpoint "$project_endpoint" --save "$save_file")
 contoso_app run-agent-insights "${arguments[@]}" >/dev/null
